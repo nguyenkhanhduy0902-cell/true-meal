@@ -137,6 +137,26 @@ textarea.in{font-size:14px;color:#4A4741;line-height:1.45}
 .cal .c{height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1}
 .cal .c[data-s]{cursor:pointer}
 .mr{padding:12px 0;border-bottom:.5px solid #DDD8CE}
+.mb{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:.5px solid #DDD8CE}
+.mb .l{min-width:0}
+.mb .t{font-size:11px;letter-spacing:.12em;color:#8A857A;text-transform:uppercase;margin-bottom:6px}
+.mb .f{font-size:14px;line-height:1.5}
+.mb .r{text-align:right;flex:none}
+.mb .kc{font-size:22px;line-height:1;letter-spacing:-.01em}
+.mb .kc small{font-size:11px;color:#8A857A;margin-left:3px;letter-spacing:0}
+.mb .mm{display:grid;grid-template-columns:auto 44px;column-gap:8px;justify-content:end;margin-top:8px;font-size:12px;line-height:1.55}
+.mb .mm i{font-style:normal;color:#8A857A;text-align:right}
+.pbar{display:flex;gap:3px;height:3px;margin:22px 0 8px}
+.ppc{display:flex;font-size:12px;color:#8A857A;line-height:1.5}
+.ppc span{flex:1}
+.ppc span:nth-child(2){text-align:center}
+.ppc span:nth-child(3){text-align:right}
+.ppc b{font-weight:400;color:#1C1B19}
+.ppc u{display:inline-block;width:7px;height:7px;margin-right:5px;text-decoration:none}
+.ttl{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #1C1B19;margin-top:18px;padding-top:12px}
+.ttl span{font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.ttl b{font-weight:400;font-size:28px;letter-spacing:-.01em}
+.ttl small{font-size:12px;color:#8A857A;margin-left:4px;letter-spacing:0}
 .nt2{font-size:12px;color:#4A4741;margin-top:3px;line-height:1.4;white-space:pre-wrap}
 .it{display:grid;grid-template-columns:1fr 66px 44px 18px;gap:8px;align-items:center;padding:9px 0;border-bottom:.5px solid #DDD8CE;font-size:14px}
 .gb{width:100%;border:0;border-bottom:1px solid #B9B3A6;background:transparent;font:inherit;font-size:14px;color:inherit;text-align:right;padding:2px 0 3px;outline:none;border-radius:0;-moz-appearance:textfield}
@@ -385,6 +405,15 @@ async function loadWeek() {
   S.meals.forEach(m => (m.meal_photos || []).forEach(p => paths.push(p.path)));
   await signed(paths);
 }
+/* thoát khỏi form bữa ăn: về Nhật ký, hoặc về màn ngày của Lịch sử nếu form mở từ đó */
+async function exitForm(reload) {
+  if (S.ret === 'hday') {
+    S.ret = null; S.day = S.savedDay; S.target = S.me;
+    loadWeek().catch(() => { });
+    return openHistoryDay(S.hd);
+  }
+  try { if (reload) await loadWeek(); S.view = 'home'; vHome(); } catch (e) { fail(e); }
+}
 async function openHome(target) {
   try {
     loading(); S.target = target; await loadWeek(); S.view = 'home'; vHome();
@@ -392,6 +421,7 @@ async function openHome(target) {
   } catch (e) { fail(e); }
 }
 function vHome() {
+  S.ret = null;
   const t = S.target, d = parse(S.day), ws = weekStart(S.day), pt = isPt();
   const dm = S.meals.filter(m => m.day === S.day);
   const tot = { k: 0, p: 0, c: 0, f: 0 }; let un = 0;
@@ -568,7 +598,7 @@ function vForm() {
   });
   $app.querySelectorAll('.x').forEach(el => el.onclick = () => { syncForm(); const p = S.form.photos[Number(el.dataset.rm)]; if (p.id) p.removed = true; else S.form.photos.splice(Number(el.dataset.rm), 1); vForm(); });
   document.getElementById('slot').onclick = openSheet;
-  document.getElementById('cancel').onclick = () => { S.view = 'home'; vHome(); };
+  document.getElementById('cancel').onclick = () => exitForm(false);
   document.getElementById('save').onclick = saveMeal;
   if (f.id) document.getElementById('del').onclick = deleteMeal;
 }
@@ -625,7 +655,7 @@ async function saveMeal() {
         const r = await sb.from('meal_photos').insert({ meal_id: id, client_id: S.target.id, path: path, caption: p.caption.trim() || null }); if (r.error) throw r.error;
       }
     }
-    await loadWeek(); S.view = 'home'; vHome();
+    await exitForm(true);
   } catch (e) { fail(e); btn.disabled = false; btn.textContent = 'Lưu'; }
 }
 async function deleteMeal() {
@@ -634,7 +664,7 @@ async function deleteMeal() {
     const paths = S.form.photos.filter(p => p.path).map(p => p.path);
     if (paths.length) await sb.storage.from(BUCKET).remove(paths);
     const r = await sb.from('meals').delete().eq('id', S.form.id); if (r.error) throw r.error;
-    await loadWeek(); S.view = 'home'; vHome();
+    await exitForm(true);
   } catch (e) { fail(e); }
 }
 
@@ -798,22 +828,30 @@ function vMenu() {
   const tot = { p: 0, c: 0, f: 0 };
   its.forEach(i => { tot.p += Number(i.p) || 0; tot.c += Number(i.c) || 0; tot.f += Number(i.f) || 0; });
   const strip = MD.map((l, i) => '<span data-d="' + i + '" class="' + (i === dow ? 'on' : '') + '">' + l + '</span>').join('');
-  const rows = its.map(i => '<div class="mr" data-id="' + i.id + '"' + (pt ? ' style="cursor:pointer"' : '') + '><div style="font-size:15px">' + esc(i.name) + (pt && i.dow == null ? ' <span class="m">· mọi ngày</span>' : '') + '</div>' +
-    (i.foods ? '<div class="nt2">' + esc(i.foods) + '</div>' : '') +
-    '<div class="m" style="margin-top:3px">' + fmt(kc(Number(i.p) || 0, Number(i.c) || 0, Number(i.f) || 0)) + ' kcal &nbsp;P' + fmt(i.p || 0) + ' C' + fmt(i.c || 0) + ' F' + fmt(i.f || 0) + '</div></div>').join('');
+  const rows = its.map(i => {
+    const p = Number(i.p) || 0, c = Number(i.c) || 0, f = Number(i.f) || 0;
+    const foods = (i.foods || '').split(/\n|,\s+/).map(x => x.trim()).filter(Boolean);
+    return '<div class="mb" data-id="' + i.id + '"' + (pt ? ' style="cursor:pointer"' : '') + '><div class="l"><div class="t">' + esc(i.name) + (pt && i.dow == null ? ' <span style="text-transform:none;letter-spacing:0">&middot; mọi ngày</span>' : '') + '</div>' +
+      foods.map(x => '<div class="f">' + esc(x) + '</div>').join('') + '</div>' +
+      '<div class="r"><div class="kc">' + fmt(kc(p, c, f)) + '<small>kcal</small></div><div class="mm"><i>P</i><span>' + fmt(p) + 'g</span><i>C</i><span>' + fmt(c) + 'g</span><i>F</i><span>' + fmt(f) + 'g</span></div></div></div>';
+  }).join('');
+  const sum = tot.p * 4 + tot.c * 4 + tot.f * 9;
+  const pp = sum ? Math.round(tot.p * 400 / sum) : 0, pc = sum ? Math.round(tot.c * 400 / sum) : 0, pf = sum ? 100 - pp - pc : 0;
+  const summary = '<div class="pbar"><div style="flex:' + pp + ';background:' + RING_COLS[0] + '"></div><div style="flex:' + pc + ';background:' + RING_COLS[1] + '"></div><div style="flex:' + pf + ';background:' + RING_COLS[2] + '"></div></div>' +
+    '<div class="ppc"><span><u style="background:' + RING_COLS[0] + '"></u>P ' + pp + '%<br><b>' + fmt(tot.p) + 'g</b></span><span><u style="background:' + RING_COLS[1] + '"></u>C ' + pc + '%<br><b>' + fmt(tot.c) + 'g</b></span><span><u style="background:' + RING_COLS[2] + '"></u>F ' + pf + '%<br><b>' + fmt(tot.f) + 'g</b></span></div>' +
+    '<div class="ttl"><span>Tổng calo</span><b>' + fmt(kc(tot.p, tot.c, tot.f)) + '<small>kcal</small></b></div>';
   const head = pt ? '<div class="top"><span class="bk" id="bk"><b>&lsaquo;</b>Quay lại</span><div class="k">Thực đơn</div></div><div style="font-size:24px;margin:6px 0 2px">' + nm(t) + '</div>'
     : brandH() + '<div class="k">Gợi ý thực đơn cho</div><div style="font-size:24px;margin:6px 0 2px">' + nm(t) + '</div><div class="m">Chỉ để tham khảo, ăn linh hoạt theo mục tiêu ngày</div>';
   $app.innerHTML = shell(head +
     '<div class="d" style="margin-top:14px">' + strip + '</div>' +
-    '<div class="cl"><div><span>Kcal</span><b>' + fmt(kc(tot.p, tot.c, tot.f)) + '</b></div><div><span>P</span><b>' + fmt(tot.p) + '</b><em>g</em></div><div><span>C</span><b>' + fmt(tot.c) + '</b><em>g</em></div><div><span>F</span><b>' + fmt(tot.f) + '</b><em>g</em></div></div>' +
-    (its.length ? rows : '<div class="empty"><div>Chưa có gợi ý</div><div class="m">' + (pt ? 'Bấm Thêm vào thực đơn bên dưới' : 'PT chưa lên thực đơn cho ngày này') + '</div></div>') +
+    (its.length ? rows + summary : '<div class="empty"><div>Chưa có gợi ý</div><div class="m">' + (pt ? 'Bấm Thêm vào thực đơn bên dưới' : 'PT chưa lên thực đơn cho ngày này') + '</div></div>') +
     (pt ? '<div style="height:60px"></div>' : ''), 'menu') +
     (pt ? '<div class="bar"><div><button class="bt" id="addm">Thêm vào thực đơn</button></div></div>' : '');
   $app.querySelectorAll('.d span').forEach(el => el.onclick = () => { S.mdow = Number(el.dataset.d); vMenu(); });
   if (pt) {
     document.getElementById('bk').onclick = () => { S.view = 'home'; vHome(); };
     document.getElementById('addm').onclick = () => openMenuForm(null);
-    $app.querySelectorAll('.mr').forEach(el => el.onclick = () => openMenuForm(S.menu.find(x => x.id === el.dataset.id)));
+    $app.querySelectorAll('.mb').forEach(el => el.onclick = () => openMenuForm(S.menu.find(x => x.id === el.dataset.id)));
   } else bindTabs();
 }
 function openMenuForm(i) {
@@ -952,7 +990,46 @@ function vHistory() {
   bindTabs(); document.getElementById('bk').onclick = vSettings;
   document.getElementById('hp').onclick = () => openHistory(new Date(m.getFullYear(), m.getMonth() - 1, 1));
   document.getElementById('hn').onclick = () => openHistory(new Date(m.getFullYear(), m.getMonth() + 1, 1));
-  $app.querySelectorAll('.cal .c[data-s]').forEach(el => el.onclick = () => { S.day = el.dataset.s; S.tab = 'log'; S.target = S.me; openHome(S.me); });
+  $app.querySelectorAll('.cal .c[data-s]').forEach(el => el.onclick = () => openHistoryDay(el.dataset.s));
+}
+const WDF = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+async function openHistoryDay(day) {
+  try {
+    loading(); S.hd = day; S.tab = 'set';
+    const r = await sb.from('meals').select('*, meal_photos(*)').eq('client_id', S.me.id).eq('day', day).order('eaten_at');
+    if (r.error) throw r.error;
+    S.hdm = r.data || [];
+    const paths = [];
+    S.hdm.forEach(m => (m.meal_photos || []).forEach(p => paths.push(p.path)));
+    await signed(paths);
+    S.view = 'hday'; vHistoryDay();
+  } catch (e) { fail(e); }
+}
+function vHistoryDay() {
+  const t = S.me, d = parse(S.hd), dm = S.hdm;
+  const tot = { k: 0, p: 0, c: 0, f: 0 }; let un = 0;
+  dm.forEach(m => { const e = eff(m); if (e) { tot.k += e.k; tot.p += e.p; tot.c += e.c; tot.f += e.f; } if (!m.pt_confirmed_at) un++; });
+  const cell = (l, v, goal, u) => '<div><span>' + l + '</span><b>' + fmt(v) + '</b><em>/ ' + fmt(goal) + u + '</em></div>';
+  const rows = dm.map(m => {
+    const ph = (m.meal_photos || []).slice().sort((a, b) => a.created_at < b.created_at ? -1 : 1)[0];
+    const img = ph && urlCache[ph.path] ? '<img src="' + urlCache[ph.path] + '" alt="">' : (ph ? 'Ảnh' : '');
+    const e = eff(m);
+    const pm = e ? fmt(e.k) + ' kcal &nbsp; P' + fmt(e.p) + ' C' + fmt(e.c) + ' F' + fmt(e.f) + (e.conf ? ' &nbsp; <span class="ac">PT chốt</span>' : '') : 'Chưa có macro';
+    return '<div class="rw" data-id="' + m.id + '"><div class="ph" style="width:76px;height:76px">' + img + '</div><div class="mid">' +
+      '<div class="rh"><span class="n">' + esc(m.name) + '</span><span class="m">' + hhmm(m.eaten_at) + '</span></div>' +
+      (m.note ? '<div class="nt">' + esc(m.note) + '</div>' : '') + '<div class="pm">' + pm + '</div></div></div>';
+  }).join('');
+  const empty = '<div class="empty" style="padding:44px 0 36px"><div>Chưa có bữa nào</div><div class="m">Quên ghi hôm đó thì thêm bù ở đây</div></div>';
+  $app.innerHTML = sub(WDF[d.getDay()],
+    '<div class="t" style="margin-bottom:2px">' + d.getDate() + ' tháng ' + (d.getMonth() + 1) + ', ' + d.getFullYear() + '</div>' +
+    '<div class="m">' + (dm.length && un ? un + ' bữa chưa chốt' : '&nbsp;') + '</div>' +
+    '<div class="cl' + (tot.k === 0 ? ' z' : '') + '">' + cell('Kcal', tot.k, t.kcal_goal, '') + cell('P', tot.p, t.p_goal, ' g') + cell('C', tot.c, t.c_goal, ' g') + cell('F', tot.f, t.f_goal, ' g') + '</div>' +
+    (dm.length ? rows : empty) +
+    '<button class="bt" id="add" style="margin-top:18px">Thêm bữa</button>', 'Lịch sử');
+  const toForm = m => { S.ret = 'hday'; S.savedDay = S.day; S.day = S.hd; S.target = S.me; openForm(m); };
+  $app.querySelectorAll('.rw').forEach(el => el.onclick = () => toForm(S.hdm.find(x => x.id === el.dataset.id)));
+  document.getElementById('add').onclick = () => toForm(null);
+  document.getElementById('bk').onclick = () => openHistory(S.hm || parse(S.hd));
 }
 
 /* ---------- Thư viện món ăn ---------- */
