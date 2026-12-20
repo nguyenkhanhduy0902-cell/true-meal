@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="True Meal">
 <title>True Meal</title>
+<link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
@@ -71,6 +74,37 @@ textarea.in{font-size:14px;color:#4A4741;line-height:1.45}
 .sh .o{padding:16px 0;border-bottom:.5px solid #DDD8CE;font-size:16px;cursor:pointer}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1C1B19;color:#F6F3EE;padding:10px 16px;font-size:13px;z-index:20;max-width:90%}
 .foot{display:flex;justify-content:space-between;margin-top:26px}
+.frm .in{border-bottom:1px solid #B9B3A6;font-size:16px;color:#1C1B19}
+.frm .in:focus{border-bottom-color:#1C1B19}
+.frm .in::placeholder{color:#A39E92;opacity:1}
+.frm textarea.in{font-size:16px;color:#1C1B19}
+.frm .chips{flex-wrap:nowrap;gap:8px}
+.frm .chips span{border:.5px solid #B9B3A6;padding:7px 12px;color:#1C1B19;font-size:13px}
+.fl{display:flex;justify-content:space-between;align-items:baseline;margin-top:26px;font-size:14px;font-weight:500;color:#1C1B19}
+.fl i{font-style:normal;font-weight:400;font-size:12px;color:#8A857A}
+.fl i.req{color:#B4553A}
+.fh{font-size:12px;color:#8A857A;margin-top:2px}
+.ml{display:block;font-size:12px;font-weight:500;color:#1C1B19;white-space:nowrap}
+.bk{display:flex;align-items:center;gap:4px;font-size:14px;color:#1C1B19;cursor:pointer;padding:8px 12px 8px 0;margin-left:-2px;user-select:none}
+.bk b{font-weight:300;font-size:24px;line-height:1;margin-top:-2px}
+.intro{position:fixed;inset:0;background:#F6F3EE;z-index:50;cursor:pointer}
+.in-st{position:absolute;left:50%;top:0;bottom:0;width:min(100vw,480px);transform:translateX(-50%)}
+.in-rg{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px}
+.in-st .tx{position:absolute;top:50%;font-weight:300;font-size:14px;letter-spacing:.3em;color:#1C1B19;white-space:nowrap;text-transform:uppercase;transform:translateY(-50%)}
+.in-t1{right:calc(50% + 25px);margin-right:-.3em}
+.in-t2{left:calc(50% + 25px)}
+.brand.v{transition:opacity .25s}
+.fm{transition:opacity .4s .2s}
+.wrap.pre .brand.v,.wrap.pre .fm{opacity:0}
+.wrap.wait .fm{opacity:0;pointer-events:none;transition:opacity .25s}
+.wrap.wait .brand.v svg{animation:tmspin 1.1s linear infinite}
+@keyframes tmspin{to{transform:rotate(360deg)}}
+.brand{display:flex;align-items:center;color:#1C1B19;font-weight:300;text-transform:uppercase;white-space:nowrap}
+.brand svg{display:block;flex:none}
+.brand.h{gap:10px;font-size:11px;letter-spacing:.24em;margin-bottom:16px}
+.brand.v{flex-direction:column;gap:20px;font-size:14px;letter-spacing:.3em;justify-content:center;margin:10vh 0 34px}
+.brand.v span{margin-right:-.3em}
+.brand.l{gap:14px;font-size:15px;letter-spacing:.26em;justify-content:center}
 </style>
 </head>
 <body>
@@ -84,9 +118,23 @@ const BUCKET = 'meal-photos';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $app = document.getElementById('app');
 const WD = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
-const CHIPS = ['Sáng', 'Trưa', 'Tối', 'Phụ', 'Trước tập', 'Sau tập'];
 const S = { me: null, view: 'login', target: null, day: null, meals: [], form: null, pm: null, clients: [], pt: null };
 const urlCache = {};
+const RING_COLS = ['#8E3F29', '#B4553A', '#DDA591'];
+function ringSvg(px) {
+  const w = [640, 1000, 540], tot = 2180, gap = 12, span = 360 - 3 * gap, r = 38;
+  let a = -90 + gap / 2, out = '';
+  w.forEach((v, i) => {
+    const sw = v / tot * span, a0 = a * Math.PI / 180, a1 = (a + sw) * Math.PI / 180;
+    const x0 = 50 + r * Math.cos(a0), y0 = 50 + r * Math.sin(a0), x1 = 50 + r * Math.cos(a1), y1 = 50 + r * Math.sin(a1);
+    out += '<path d="M' + x0.toFixed(2) + ' ' + y0.toFixed(2) + ' A' + r + ' ' + r + ' 0 ' + (sw > 180 ? 1 : 0) + ' 1 ' + x1.toFixed(2) + ' ' + y1.toFixed(2) + '" fill="none" stroke="' + RING_COLS[i] + '" stroke-width="11"/>';
+    a += sw + gap;
+  });
+  return '<svg width="' + px + '" height="' + px + '" viewBox="0 0 100 100" aria-hidden="true">' + out + '</svg>';
+}
+const brandH = () => '<div class="brand h">' + ringSvg(20) + '<span>True Meal</span></div>';
+const brandV = () => '<div class="brand v">' + ringSvg(72) + '<span>True Meal</span></div>';
+const brandL = () => '<div class="brand l"><span>True</span>' + ringSvg(18) + '<span>Meal</span></div>';
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = n => String(n).padStart(2, '0');
@@ -112,7 +160,7 @@ function toast(msg) {
   setTimeout(() => el.remove(), 3200);
 }
 function fail(e) { console.error(e); toast((e && e.message) ? e.message : 'Có lỗi, thử lại'); }
-function loading() { $app.innerHTML = '<div class="wrap"><div class="m" style="padding-top:40vh;text-align:center">Đang tải...</div></div>'; }
+function loading() { if (S.keep) return; $app.innerHTML = '<div class="wrap"><div style="padding-top:40vh">' + brandL() + '</div></div>'; }
 
 async function signed(paths) {
   const need = paths.filter(p => p && !urlCache[p]);
@@ -137,18 +185,22 @@ function compress(file) {
 }
 
 /* ---------- đăng nhập ---------- */
-function vLogin(msg) {
-  S.view = 'login';
-  $app.innerHTML = '<div class="wrap"><div class="k" style="margin-top:12vh">True Meal</div><div class="t">Đăng nhập</div>' +
+function vLogin(msg, pre) {
+  S.view = 'login'; S.keep = false;
+  $app.innerHTML = '<div class="wrap' + (pre ? ' pre' : '') + '">' + brandV() + '<div class="fm"><div class="t">Đăng nhập</div>' +
     '<div class="m">Email</div><input id="em" class="in" type="email" autocomplete="username" autocapitalize="none">' +
     '<div class="m" style="margin-top:18px">Mật khẩu</div><input id="pw" class="in" type="password" autocomplete="current-password">' +
     '<div class="err" id="err">' + esc(msg || '') + '</div>' +
-    '<button class="bt" id="go" style="margin-top:12px">Đăng nhập</button></div>';
+    '<button class="bt" id="go" style="margin-top:12px">Đăng nhập</button></div></div>';
   const go = async () => {
+    if (S.keep) return;
     const btn = document.getElementById('go'); btn.disabled = true;
+    const wrap = document.querySelector('.wrap'); wrap.classList.add('wait'); S.keep = true;
     const r = await sb.auth.signInWithPassword({ email: g('em').trim(), password: g('pw') });
-    if (r.error) { document.getElementById('err').textContent = 'Sai email hoặc mật khẩu'; btn.disabled = false; return; }
-    loading(); await enter(r.data.user);
+    if (r.error) { S.keep = false; wrap.classList.remove('wait'); document.getElementById('err').textContent = 'Sai email hoặc mật khẩu'; btn.disabled = false; return; }
+    await enter(r.data.user);
+    S.keep = false;
+    if (document.querySelector('.wrap.wait')) vLogin('Không tải được dữ liệu, thử lại');
   };
   document.getElementById('go').onclick = go;
   document.getElementById('pw').onkeydown = e => { if (e.key === 'Enter') go(); };
@@ -194,7 +246,7 @@ function vHome() {
   }).join('');
   const isToday = S.day === ds(new Date());
   const empty = '<div class="empty"><div>Chưa có bữa nào</div><div class="m">' + (isPT ? 'Khách chưa ghi bữa nào ngày này' : (isToday ? 'Ghi bữa đầu tiên của hôm nay' : 'Ngày này chưa ghi bữa nào')) + '</div></div>';
-  $app.innerHTML = '<div class="wrap">' +
+  $app.innerHTML = '<div class="wrap">' + brandH() +
     '<div class="top"><div class="k">' + esc(t.full_name || t.email) + ' &nbsp;&middot;&nbsp; ' + WD[d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '</div>' +
     '<div><span class="ar" id="prev">&lsaquo;</span><span class="ar" id="next">&rsaquo;</span></div></div>' +
     '<div class="d">' + strip + '</div>' +
@@ -245,30 +297,29 @@ function vForm() {
   const f = S.form;
   const photos = f.photos.map((p, i) => p.removed ? '' :
     '<div class="pr"><div class="ph">' + (p.url ? '<img src="' + p.url + '" alt="">' : 'Ảnh') + '</div>' +
-    '<div style="flex:1"><input class="in cap" data-i="' + i + '" placeholder="Ghi chú món này" value="' + esc(p.caption) + '"></div>' +
+    '<div class="m" style="flex:1">' + esc(p.caption) + '</div>' +
     '<span class="x" data-rm="' + i + '">Xóa</span></div>').join('');
   const ptBlock = f.pt ? '<div class="sec">PT chốt</div><div class="cl" style="margin-top:6px"><div><span>Kcal</span><b>' + fmt(kc(f.pt.p || 0, f.pt.c || 0, f.pt.f || 0)) + '</b></div><div><span>P</span><b>' + fmt(f.pt.p || 0) + '</b></div><div><span>C</span><b>' + fmt(f.pt.c || 0) + '</b></div><div><span>F</span><b>' + fmt(f.pt.f || 0) + '</b></div></div>' +
     (f.pt.note ? '<div class="m" style="margin-top:6px">PT ghi chú: ' + esc(f.pt.note) + '</div>' : '') : '';
-  $app.innerHTML = '<div class="wrap">' +
-    '<div class="top"><div class="k">' + (f.id ? 'Sửa bữa' : 'Thêm bữa') + '</div><span class="lk" id="cancel">Đóng</span></div>' +
+  $app.innerHTML = '<div class="wrap frm">' +
+    '<div class="top"><span class="bk" id="cancel"><b>&lsaquo;</b>Quay lại</span><div class="k">' + (f.id ? 'Sửa bữa' : 'Thêm bữa') + '</div></div>' +
     '<div class="t">' + (f.id ? esc(f.name || 'Bữa ăn') : 'Bữa mới') + '</div>' +
-    '<div class="m">Tên bữa</div><input id="fName" class="in" value="' + esc(f.name) + '" placeholder="Ví dụ: Bún bò">' +
-    '<div class="chips">' + CHIPS.map(c => '<span data-n="' + c + '">' + c + '</span>').join('') + '</div>' +
-    '<div class="m" style="margin-top:18px">Giờ ăn</div><input id="fTime" type="time" class="in" value="' + esc(f.time) + '" style="width:auto">' +
-    '<div class="m" style="margin-top:18px">Ảnh, không bắt buộc</div>' +
+    '<div class="fl" style="margin-top:14px">Tên bữa<i class="req">Bắt buộc</i></div><input id="fName" class="in" value="' + esc(f.name) + '" placeholder="Sáng, Trưa, Tối...">' +
+    '<div class="fl">Món ăn và khối lượng<i class="req">Nên ghi đủ</i></div><div class="fh">Ghi càng đủ, PT chốt macro càng chính xác</div>' +
+    '<textarea id="fNote" class="in" rows="3" placeholder="Cơm trắng 150g, ức gà 120g, rau luộc 100g">' + esc(f.note) + '</textarea>' +
+    '<div class="fl">Macro ước lượng<i>Không bắt buộc</i></div><div class="fh">Không chắc thì để trống, PT sẽ chốt số giúp</div>' +
+    '<div class="mc"><div><span class="ml">P · Đạm</span><input id="fP" class="in" type="number" step="any" inputmode="decimal" value="' + esc(f.p) + '"></div>' +
+    '<div><span class="ml">C · Tinh bột</span><input id="fC" class="in" type="number" step="any" inputmode="decimal" value="' + esc(f.c) + '"></div>' +
+    '<div><span class="ml">F · Béo</span><input id="fF" class="in" type="number" step="any" inputmode="decimal" value="' + esc(f.f) + '"></div>' +
+    '<div><span class="ml">Kcal</span><b id="fK"></b></div></div>' +
+    '<div class="fh" style="margin-top:6px">Chỉ cần nhập P, C, F, kcal tự tính</div>' + ptBlock +
+    '<div class="fl">Ảnh món ăn<i>Không bắt buộc</i></div>' +
     '<div class="pr" style="margin-top:8px"><div class="slot" id="slot"><b>+</b>Ảnh</div></div>' + photos +
-    '<div class="m" style="margin-top:20px">Ghi chú</div><textarea id="fNote" class="in" rows="2" placeholder="Ăn gì, bao nhiêu, nấu sao">' + esc(f.note) + '</textarea>' +
-    '<div class="m" style="margin-top:18px">Macro ước lượng, có thể bỏ trống</div>' +
-    '<div class="mc"><div><span class="m">P</span><input id="fP" class="in" type="number" step="any" inputmode="decimal" value="' + esc(f.p) + '"></div>' +
-    '<div><span class="m">C</span><input id="fC" class="in" type="number" step="any" inputmode="decimal" value="' + esc(f.c) + '"></div>' +
-    '<div><span class="m">F</span><input id="fF" class="in" type="number" step="any" inputmode="decimal" value="' + esc(f.f) + '"></div>' +
-    '<div><span class="m">kcal</span><b id="fK"></b></div></div>' +
-    '<div class="m" style="margin-top:4px">kcal tự tính từ P, C, F</div>' + ptBlock +
+    '<div class="fl">Giờ ăn</div><input id="fTime" type="time" class="in" value="' + esc(f.time) + '" style="width:auto">' +
     (f.id ? '<div class="foot"><span></span><span class="lk ac" id="del">Xóa bữa</span></div>' : '') +
     '</div><div class="bar"><div><button class="bt" id="save">Lưu</button></div></div>';
   calcK();
   ['fP', 'fC', 'fF'].forEach(id => document.getElementById(id).oninput = calcK);
-  $app.querySelectorAll('.chips span').forEach(el => el.onclick = () => { document.getElementById('fName').value = el.dataset.n; });
   $app.querySelectorAll('.x').forEach(el => el.onclick = () => { syncForm(); const p = S.form.photos[Number(el.dataset.rm)]; if (p.id) p.removed = true; else S.form.photos.splice(Number(el.dataset.rm), 1); vForm(); });
   document.getElementById('slot').onclick = openSheet;
   document.getElementById('cancel').onclick = () => { S.view = 'home'; vHome(); };
@@ -361,7 +412,7 @@ function vPtList() {
   const d = new Date();
   const wait = S.clients.filter(c => c.unconf > 0);
   const row = (c, sub, id) => '<div class="rw" data-c="' + c.prof.id + '"><div class="mid"><div class="n">' + esc(c.prof.full_name || c.prof.email) + '</div><div class="m" style="margin-top:2px">' + sub + '</div></div><span class="ac" style="font-size:12px;align-self:center">Mở</span></div>';
-  $app.innerHTML = '<div class="wrap"><div class="top"><div class="k">Huấn luyện viên &nbsp;&middot;&nbsp; ' + WD[d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '</div></div>' +
+  $app.innerHTML = '<div class="wrap">' + brandH() + '<div class="top"><div class="k">Huấn luyện viên &nbsp;&middot;&nbsp; ' + WD[d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '</div></div>' +
     '<div class="t">Khách hàng</div>' +
     (wait.length ? '<div class="sec" style="margin-top:4px">Chờ chốt</div>' + wait.map(c => row(c, c.unconf + ' bữa chưa chốt (14 ngày gần đây)')).join('') : '') +
     '<div class="sec">Tất cả khách</div>' +
@@ -428,9 +479,62 @@ function vGoals() {
   };
 }
 
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function introDue() {
+  try { const d = ds(new Date()); if (localStorage.getItem('tm_intro') === d) return false; localStorage.setItem('tm_intro', d); return true; } catch (e) { return true; }
+}
+const cl = (x, a, b) => Math.min(b, Math.max(a, x));
+const e3 = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eo = x => 1 - Math.pow(1 - x, 3);
+async function runIntro(sessP) {
+  const ov = document.createElement('div'); ov.className = 'intro';
+  ov.innerHTML = '<div class="in-st"><div class="in-rg">' + ringSvg(22) + '</div><div class="tx in-t1">True</div><div class="tx in-t2">Meal</div></div>';
+  document.body.appendChild(ov);
+  const st = ov.querySelector('.in-st'), ring = ov.querySelector('.in-rg'), t1 = ov.querySelector('.in-t1'), t2 = ov.querySelector('.in-t2');
+  let skip = false; ov.onclick = () => { skip = true; };
+  const W = st.clientWidth, w1 = t1.offsetWidth;
+  const tl = t1.getBoundingClientRect().left - (st.getBoundingClientRect().left + W / 2);
+  const sx = -(W / 2 - 26), N = Math.max(1, Math.round(Math.abs(sx) / 69.1)), endRot = 360 * N;
+  const ringT = (x, y, rot, sc, op) => { ring.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + rot + 'deg) scale(' + sc + ')'; ring.style.opacity = op; };
+  const txT = (el, x, y, op) => { el.style.transform = 'translate(' + x + 'px,' + y + 'px) translateY(-50%)'; el.style.opacity = op; };
+  const draw = t => {
+    t = Math.min(t, 2.6);
+    let x = sx, y = 0, rot = 0, op = 1;
+    if (t < .7) { const u = t / .7; op = cl(u / .2, 0, 1); if (u < .4) y = -90 * (1 - Math.pow(u / .4, 2)); else if (u < .65) y = -26 * eo((u - .4) / .25); else if (u < .9) y = -26 * (1 - Math.pow((u - .65) / .25, 2)); }
+    else if (t >= .75) { const p = e3(cl((t - .75) / 1.3, 0, 1)); x = sx * (1 - p); rot = endRot * p; }
+    ringT(x, y, rot, 1, op);
+    const vis = cl((x - 9) - tl, 0, w1);
+    t1.style.clipPath = 'inset(0 ' + (w1 - vis) + 'px 0 0)'; txT(t1, 0, 0, 1);
+    const m = cl((t - 2.05) / .5, 0, 1); txT(t2, -12 * (1 - eo(m)), 0, m);
+  };
+  const anim = (ms, fn) => new Promise(res => {
+    const t0 = performance.now();
+    const f = now => { const p = Math.min(1, (now - t0) / ms); fn(p); if (p < 1 && !skip) requestAnimationFrame(f); else res(); };
+    requestAnimationFrame(f);
+  });
+  const hide = () => { ov.style.transition = 'opacity .3s'; ov.style.opacity = 0; setTimeout(() => ov.remove(), 350); };
+  draw(0);
+  await anim(2800, p => draw(p * 2.8));
+  draw(2.8); t1.style.clipPath = 'none';
+  let sess = null;
+  try { sess = (await sessP).data.session; } catch (e) { sess = null; }
+  if (sess) { await enter(sess.user); hide(); return; }
+  vLogin(null, true);
+  const wrap = document.querySelector('.wrap');
+  if (!skip) {
+    const rs = wrap.querySelector('.brand.v svg').getBoundingClientRect(), ts = wrap.querySelector('.brand.v span').getBoundingClientRect();
+    const cx0 = st.getBoundingClientRect().left + W / 2, cy0 = innerHeight / 2;
+    const dx = rs.left + rs.width / 2 - cx0, dy = rs.top + rs.height / 2 - cy0, SC = rs.width / 22;
+    const tx = ts.left + (ts.width - 4.2) / 2 - cx0, ty = ts.top + ts.height / 2 - cy0;
+    await anim(1000, p => { const e = e3(p); ringT(dx * e, dy * e, endRot, 1 + (SC - 1) * e, 1); txT(t1, (tx + 19) * e, ty * e, 1); txT(t2, (tx - 19) * e, ty * e, 1); });
+  }
+  wrap.classList.remove('pre'); hide();
+}
 (async function boot() {
+  const sessP = sb.auth.getSession();
+  if (!REDUCE && introDue()) return runIntro(sessP);
   loading();
-  const r = await sb.auth.getSession();
+  const r = await sessP;
   if (!r.data.session) return vLogin();
   await enter(r.data.session.user);
 })();
