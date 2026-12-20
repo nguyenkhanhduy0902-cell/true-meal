@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F6F3EE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="True Meal">
+<title>True Meal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#F6F3EE;color:#1C1B19;font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased}
+.wrap{max-width:480px;margin:0 auto;padding:20px 20px 130px;min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center}
+.k{font-size:11px;letter-spacing:.12em;color:#8A857A;text-transform:uppercase}
+.t{font-size:22px;letter-spacing:-.01em;margin:12px 0 14px;font-weight:400}
+.m{font-size:12px;color:#8A857A}
+.ac{color:#B4553A}
+.lk{font-size:13px;border-bottom:.5px solid #1C1B19;cursor:pointer;padding-bottom:1px}
+.ar{font-size:22px;color:#8A857A;padding:0 8px;cursor:pointer;line-height:1;user-select:none}
+.d{display:flex;justify-content:space-between;margin:14px 0 4px;font-size:12px;color:#8A857A}
+.d span{padding:6px 4px;cursor:pointer;border-bottom:1px solid transparent}
+.d span.on{color:#1C1B19;border-bottom-color:#1C1B19}
+.cl{display:grid;grid-template-columns:repeat(4,1fr);border-top:.5px solid #DDD8CE;border-bottom:.5px solid #DDD8CE;margin:12px 0 6px}
+.cl div{padding:10px 0;min-width:0}
+.cl div+div{padding-left:10px;border-left:.5px solid #DDD8CE}
+.cl span{display:block;font-size:11px;color:#8A857A}
+.cl b{display:block;font-weight:400;font-size:21px;letter-spacing:-.01em;margin-top:1px}
+.cl em{font-style:normal;font-size:11px;color:#8A857A;white-space:nowrap}
+.cl.z b{color:#B9B3A6}
+.rw{display:flex;gap:12px;padding:12px 0;border-bottom:.5px solid #DDD8CE;cursor:pointer}
+.rw .n{font-size:15px}
+.rw .nt{font-size:12px;color:#4A4741;margin-top:3px;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rw .pm{font-size:12px;color:#8A857A;margin-top:4px}
+.rh{display:flex;justify-content:space-between;gap:8px}
+.mid{flex:1;min-width:0}
+.ph{background:#E7E2D8;display:flex;align-items:center;justify-content:center;color:#A8A294;font-size:11px;flex:none;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.empty{padding:64px 0 56px;text-align:center}
+.empty div:first-child{font-size:18px;margin-bottom:6px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#F6F3EE;border-top:.5px solid #DDD8CE;padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
+.bar>div{max-width:480px;margin:0 auto}
+.bt{display:block;width:100%;text-align:center;padding:14px;background:#1C1B19;color:#F6F3EE;font:inherit;font-size:13px;letter-spacing:.08em;text-transform:uppercase;border:0;border-radius:0;cursor:pointer}
+.bt.ghost{background:transparent;color:#1C1B19;border:.5px solid #1C1B19}
+.bt[disabled]{opacity:.5}
+.in{width:100%;border:0;border-bottom:.5px solid #DDD8CE;background:transparent;padding:8px 0 10px;font:inherit;font-size:15px;color:inherit;border-radius:0;outline:none;resize:none}
+.in:focus{border-bottom-color:#1C1B19}
+textarea.in{font-size:14px;color:#4A4741;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:13px;color:#8A857A}
+.chips span{cursor:pointer;padding:2px 0}
+.mc{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:6px}
+.mc div{min-width:0}
+.mc .in{font-size:17px}
+.mc b{display:block;font-weight:400;font-size:17px;padding:8px 0 10px;border-bottom:.5px solid transparent}
+.slot{width:76px;height:76px;border:.5px dashed #A8A294;color:#B4553A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;cursor:pointer;flex:none}
+.slot b{font-weight:400;font-size:24px;line-height:1}
+.pr{display:flex;gap:12px;align-items:center;margin-top:12px}
+.pr .ph{width:64px;height:64px}
+.pr .in{font-size:14px}
+.pr .x{font-size:12px;color:#8A857A;cursor:pointer;white-space:nowrap}
+.big{width:100%;display:block;margin-top:10px;background:#E7E2D8}
+.sec{font-size:11px;letter-spacing:.12em;color:#8A857A;text-transform:uppercase;margin:22px 0 2px}
+.err{color:#B4553A;font-size:13px;min-height:18px;margin-top:12px}
+.ov{position:fixed;inset:0;background:rgba(28,27,25,.35);z-index:10}
+.sh{position:fixed;left:0;right:0;bottom:0;background:#F6F3EE;z-index:11;padding:8px 20px calc(16px + env(safe-area-inset-bottom))}
+.sh>div{max-width:480px;margin:0 auto}
+.sh .o{padding:16px 0;border-bottom:.5px solid #DDD8CE;font-size:16px;cursor:pointer}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1C1B19;color:#F6F3EE;padding:10px 16px;font-size:13px;z-index:20;max-width:90%}
+.foot{display:flex;justify-content:space-between;margin-top:26px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fLib" accept="image/*" multiple hidden>
+<script>
+const SUPABASE_URL = 'https://rtprrtmoxrvcykqpmkbd.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_gCjPJ0F8k0_dSL8_TYVfJw_7zn9Vts8';
+const BUCKET = 'meal-photos';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $app = document.getElementById('app');
+const WD = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+const CHIPS = ['Sáng', 'Trưa', 'Tối', 'Phụ', 'Trước tập', 'Sau tập'];
+const S = { me: null, view: 'login', target: null, day: null, meals: [], form: null, pm: null, clients: [], pt: null };
+const urlCache = {};
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const ds = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parse = s => { const a = s.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); };
+const hhmm = v => { const d = new Date(v); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const fmt = n => Math.round(n).toLocaleString('vi-VN');
+const num = v => (v === '' || v === null || v === undefined || isNaN(Number(v))) ? null : Number(v);
+const kc = (p, c, f) => Math.round(4 * p + 4 * c + 9 * f);
+const g = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+function weekStart(s) { const d = parse(s); return addDays(d, -((d.getDay() + 6) % 7)); }
+function eff(m) {
+  const conf = !!m.pt_confirmed_at;
+  const p = conf ? m.pt_p : m.est_p, c = conf ? m.pt_c : m.est_c, f = conf ? m.pt_f : m.est_f;
+  if (p == null && c == null && f == null) return null;
+  const P = Number(p) || 0, C = Number(c) || 0, F = Number(f) || 0;
+  return { p: P, c: C, f: F, k: kc(P, C, F), conf: conf };
+}
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast'; el.textContent = msg; document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+function fail(e) { console.error(e); toast((e && e.message) ? e.message : 'Có lỗi, thử lại'); }
+function loading() { $app.innerHTML = '<div class="wrap"><div class="m" style="padding-top:40vh;text-align:center">Đang tải...</div></div>'; }
+
+async function signed(paths) {
+  const need = paths.filter(p => p && !urlCache[p]);
+  if (!need.length) return;
+  const r = await sb.storage.from(BUCKET).createSignedUrls(need, 3600);
+  (r.data || []).forEach(x => { if (x.signedUrl) urlCache[x.path] = x.signedUrl; });
+}
+function compress(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => {
+      const r = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const w = Math.round(img.width * r), h = Math.round(img.height * r);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(u);
+      c.toBlob(b => b ? res(b) : rej(new Error('Không đọc được ảnh')), 'image/jpeg', 0.82);
+    };
+    img.onerror = () => rej(new Error('Không đọc được ảnh'));
+    img.src = u;
+  });
+}
+
+/* ---------- đăng nhập ---------- */
+function vLogin(msg) {
+  S.view = 'login';
+  $app.innerHTML = '<div class="wrap"><div class="k" style="margin-top:12vh">True Meal</div><div class="t">Đăng nhập</div>' +
+    '<div class="m">Email</div><input id="em" class="in" type="email" autocomplete="username" autocapitalize="none">' +
+    '<div class="m" style="margin-top:18px">Mật khẩu</div><input id="pw" class="in" type="password" autocomplete="current-password">' +
+    '<div class="err" id="err">' + esc(msg || '') + '</div>' +
+    '<button class="bt" id="go" style="margin-top:12px">Đăng nhập</button></div>';
+  const go = async () => {
+    const btn = document.getElementById('go'); btn.disabled = true;
+    const r = await sb.auth.signInWithPassword({ email: g('em').trim(), password: g('pw') });
+    if (r.error) { document.getElementById('err').textContent = 'Sai email hoặc mật khẩu'; btn.disabled = false; return; }
+    loading(); await enter(r.data.user);
+  };
+  document.getElementById('go').onclick = go;
+  document.getElementById('pw').onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+async function enter(user) {
+  const r = await sb.from('profiles').select('*').eq('id', user.id).single();
+  if (r.error || !r.data) { await sb.auth.signOut(); return vLogin('Tài khoản chưa có hồ sơ, báo PT.'); }
+  S.me = r.data; S.day = ds(new Date());
+  if (S.me.role === 'pt') await openPtList(); else await openHome(S.me);
+}
+async function logout() { await sb.auth.signOut(); S.me = null; vLogin(); }
+
+/* ---------- Home ---------- */
+async function loadWeek() {
+  const ws = weekStart(S.day), we = addDays(ws, 6);
+  const r = await sb.from('meals').select('*, meal_photos(*)').eq('client_id', S.target.id)
+    .gte('day', ds(ws)).lte('day', ds(we)).order('eaten_at');
+  if (r.error) throw r.error;
+  S.meals = r.data || [];
+  const paths = [];
+  S.meals.forEach(m => (m.meal_photos || []).forEach(p => paths.push(p.path)));
+  await signed(paths);
+}
+async function openHome(target) {
+  try { loading(); S.target = target; await loadWeek(); S.view = 'home'; vHome(); } catch (e) { fail(e); }
+}
+function vHome() {
+  const t = S.target, d = parse(S.day), ws = weekStart(S.day), isPT = S.me.role === 'pt';
+  const dm = S.meals.filter(m => m.day === S.day);
+  const tot = { k: 0, p: 0, c: 0, f: 0 }; let un = 0;
+  dm.forEach(m => { const e = eff(m); if (e) { tot.k += e.k; tot.p += e.p; tot.c += e.c; tot.f += e.f; } if (!m.pt_confirmed_at) un++; });
+  let strip = '';
+  for (let i = 0; i < 7; i++) { const x = addDays(ws, i), s = ds(x); strip += '<span data-d="' + s + '" class="' + (s === S.day ? 'on' : '') + '">' + WD[x.getDay()] + '</span>'; }
+  const cell = (l, v, goal, u) => '<div><span>' + l + '</span><b>' + fmt(v) + '</b><em>/ ' + fmt(goal) + u + '</em></div>';
+  const rows = dm.map(m => {
+    const ph = (m.meal_photos || []).slice().sort((a, b) => a.created_at < b.created_at ? -1 : 1)[0];
+    const img = ph && urlCache[ph.path] ? '<img src="' + urlCache[ph.path] + '" alt="">' : (ph ? 'Ảnh' : '');
+    const e = eff(m);
+    const pm = e ? fmt(e.k) + ' kcal &nbsp; P' + fmt(e.p) + ' C' + fmt(e.c) + ' F' + fmt(e.f) + (e.conf ? ' &nbsp; <span class="ac">PT chốt</span>' : '') : 'Chưa có macro';
+    return '<div class="rw" data-id="' + m.id + '"><div class="ph" style="width:76px;height:76px">' + img + '</div><div class="mid">' +
+      '<div class="rh"><span class="n">' + esc(m.name) + '</span><span class="m">' + hhmm(m.eaten_at) + '</span></div>' +
+      (m.note ? '<div class="nt">' + esc(m.note) + '</div>' : '') + '<div class="pm">' + pm + '</div></div></div>';
+  }).join('');
+  const isToday = S.day === ds(new Date());
+  const empty = '<div class="empty"><div>Chưa có bữa nào</div><div class="m">' + (isPT ? 'Khách chưa ghi bữa nào ngày này' : (isToday ? 'Ghi bữa đầu tiên của hôm nay' : 'Ngày này chưa ghi bữa nào')) + '</div></div>';
+  $app.innerHTML = '<div class="wrap">' +
+    '<div class="top"><div class="k">' + esc(t.full_name || t.email) + ' &nbsp;&middot;&nbsp; ' + WD[d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '</div>' +
+    '<div><span class="ar" id="prev">&lsaquo;</span><span class="ar" id="next">&rsaquo;</span></div></div>' +
+    '<div class="d">' + strip + '</div>' +
+    '<div class="cl' + (tot.k === 0 ? ' z' : '') + '">' + cell('Kcal', tot.k, t.kcal_goal, '') + cell('P', tot.p, t.p_goal, ' g') + cell('C', tot.c, t.c_goal, ' g') + cell('F', tot.f, t.f_goal, ' g') + '</div>' +
+    (dm.length && un ? '<div class="m" style="margin-bottom:2px">' + un + ' bữa chưa chốt</div>' : '<div style="height:4px"></div>') +
+    (dm.length ? rows : empty) +
+    '<div class="foot">' + (isPT ? '<span class="lk" id="back">Khách hàng</span><span class="lk" id="goals">Mục tiêu</span>' : '<span></span><span class="lk" id="out">Thoát</span>') + '</div>' +
+    '</div>' + (isPT ? '' : '<div class="bar"><div><button class="bt" id="add">Thêm bữa</button></div></div>');
+  $app.querySelectorAll('.d span').forEach(el => el.onclick = () => { S.day = el.dataset.d; vHome(); });
+  $app.querySelectorAll('.rw').forEach(el => el.onclick = () => {
+    const m = S.meals.find(x => x.id === el.dataset.id);
+    if (isPT) openPtMeal(m); else openForm(m);
+  });
+  const shift = async n => { try { S.day = ds(addDays(parse(S.day), n)); loading(); await loadWeek(); vHome(); } catch (e) { fail(e); } };
+  document.getElementById('prev').onclick = () => shift(-7);
+  document.getElementById('next').onclick = () => shift(7);
+  if (isPT) { document.getElementById('back').onclick = openPtList; document.getElementById('goals').onclick = vGoals; }
+  else { document.getElementById('out').onclick = logout; document.getElementById('add').onclick = () => openForm(null); }
+}
+
+/* ---------- Thêm / sửa bữa (khách) ---------- */
+function openForm(m) {
+  if (m) {
+    S.form = {
+      id: m.id, name: m.name, time: hhmm(m.eaten_at), note: m.note || '',
+      p: m.est_p == null ? '' : m.est_p, c: m.est_c == null ? '' : m.est_c, f: m.est_f == null ? '' : m.est_f,
+      pt: m.pt_confirmed_at ? { p: m.pt_p, c: m.pt_c, f: m.pt_f, note: m.pt_note } : null,
+      photos: (m.meal_photos || []).slice().sort((a, b) => a.created_at < b.created_at ? -1 : 1)
+        .map(p => ({ id: p.id, path: p.path, url: urlCache[p.path] || '', caption: p.caption || '' }))
+    };
+  } else {
+    S.form = { id: null, name: '', time: hhmm(new Date()), note: '', p: '', c: '', f: '', pt: null, photos: [] };
+  }
+  S.view = 'form'; vForm();
+}
+function syncForm() {
+  const f = S.form; if (!f || !document.getElementById('fName')) return;
+  f.name = g('fName'); f.time = g('fTime') || f.time; f.note = g('fNote');
+  f.p = g('fP'); f.c = g('fC'); f.f = g('fF');
+  document.querySelectorAll('.cap').forEach(el => { f.photos[Number(el.dataset.i)].caption = el.value; });
+}
+function calcK() {
+  const el = document.getElementById('fK'); if (!el) return;
+  const a = [g('fP'), g('fC'), g('fF')];
+  el.textContent = a.every(v => v === '') ? '' : fmt(kc(Number(a[0]) || 0, Number(a[1]) || 0, Number(a[2]) || 0));
+}
+function vForm() {
+  const f = S.form;
+  const photos = f.photos.map((p, i) => p.removed ? '' :
+    '<div class="pr"><div class="ph">' + (p.url ? '<img src="' + p.url + '" alt="">' : 'Ảnh') + '</div>' +
+    '<div style="flex:1"><input class="in cap" data-i="' + i + '" placeholder="Ghi chú món này" value="' + esc(p.caption) + '"></div>' +
+    '<span class="x" data-rm="' + i + '">Xóa</span></div>').join('');
+  const ptBlock = f.pt ? '<div class="sec">PT chốt</div><div class="cl" style="margin-top:6px"><div><span>Kcal</span><b>' + fmt(kc(f.pt.p || 0, f.pt.c || 0, f.pt.f || 0)) + '</b></div><div><span>P</span><b>' + fmt(f.pt.p || 0) + '</b></div><div><span>C</span><b>' + fmt(f.pt.c || 0) + '</b></div><div><span>F</span><b>' + fmt(f.pt.f || 0) + '</b></div></div>' +
+    (f.pt.note ? '<div class="m" style="margin-top:6px">PT ghi chú: ' + esc(f.pt.note) + '</div>' : '') : '';
+  $app.innerHTML = '<div class="wrap">' +
+    '<div class="top"><div class="k">' + (f.id ? 'Sửa bữa' : 'Thêm bữa') + '</div><span class="lk" id="cancel">Đóng</span></div>' +
+    '<div class="t">' + (f.id ? esc(f.name || 'Bữa ăn') : 'Bữa mới') + '</div>' +
+    '<div class="m">Tên bữa</div><input id="fName" class="in" value="' + esc(f.name) + '" placeholder="Ví dụ: Bún bò">' +
+    '<div class="chips">' + CHIPS.map(c => '<span data-n="' + c + '">' + c + '</span>').join('') + '</div>' +
+    '<div class="m" style="margin-top:18px">Giờ ăn</div><input id="fTime" type="time" class="in" value="' + esc(f.time) + '" style="width:auto">' +
+    '<div class="m" style="margin-top:18px">Ảnh, không bắt buộc</div>' +
+    '<div class="pr" style="margin-top:8px"><div class="slot" id="slot"><b>+</b>Ảnh</div></div>' + photos +
+    '<div class="m" style="margin-top:20px">Ghi chú</div><textarea id="fNote" class="in" rows="2" placeholder="Ăn gì, bao nhiêu, nấu sao">' + esc(f.note) + '</textarea>' +
+    '<div class="m" style="margin-top:18px">Macro ước lượng, có thể bỏ trống</div>' +
+    '<div class="mc"><div><span class="m">P</span><input id="fP" class="in" type="number" step="any" inputmode="decimal" value="' + esc(f.p) + '"></div>' +
+    '<div><span class="m">C</span><input id="fC" class="in" type="number" step="any" inputmode="decimal" value="' + esc(f.c) + '"></div>' +
+    '<div><span class="m">F</span><input id="fF" class="in" type="number" step="any" inputmode="decimal" value="' + esc(f.f) + '"></div>' +
+    '<div><span class="m">kcal</span><b id="fK"></b></div></div>' +
+    '<div class="m" style="margin-top:4px">kcal tự tính từ P, C, F</div>' + ptBlock +
+    (f.id ? '<div class="foot"><span></span><span class="lk ac" id="del">Xóa bữa</span></div>' : '') +
+    '</div><div class="bar"><div><button class="bt" id="save">Lưu</button></div></div>';
+  calcK();
+  ['fP', 'fC', 'fF'].forEach(id => document.getElementById(id).oninput = calcK);
+  $app.querySelectorAll('.chips span').forEach(el => el.onclick = () => { document.getElementById('fName').value = el.dataset.n; });
+  $app.querySelectorAll('.x').forEach(el => el.onclick = () => { syncForm(); const p = S.form.photos[Number(el.dataset.rm)]; if (p.id) p.removed = true; else S.form.photos.splice(Number(el.dataset.rm), 1); vForm(); });
+  document.getElementById('slot').onclick = openSheet;
+  document.getElementById('cancel').onclick = () => { S.view = 'home'; vHome(); };
+  document.getElementById('save').onclick = saveMeal;
+  if (f.id) document.getElementById('del').onclick = deleteMeal;
+}
+function openSheet() {
+  const ov = document.createElement('div'); ov.className = 'ov';
+  const sh = document.createElement('div'); sh.className = 'sh';
+  sh.innerHTML = '<div><div class="o" id="oCam">Chụp ảnh</div><div class="o" id="oLib">Chọn từ thư viện</div><div class="o" id="oX" style="border:0;color:#8A857A">Hủy</div></div>';
+  const close = () => { ov.remove(); sh.remove(); };
+  document.body.appendChild(ov); document.body.appendChild(sh);
+  ov.onclick = close; sh.querySelector('#oX').onclick = close;
+  sh.querySelector('#oCam').onclick = () => { close(); document.getElementById('fCam').click(); };
+  sh.querySelector('#oLib').onclick = () => { close(); document.getElementById('fLib').click(); };
+}
+async function addFiles(files) {
+  try {
+    syncForm();
+    for (const file of files) { const blob = await compress(file); S.form.photos.push({ blob: blob, url: URL.createObjectURL(blob), caption: '' }); }
+    vForm();
+  } catch (e) { fail(e); }
+}
+document.getElementById('fCam').onchange = e => { const fl = Array.from(e.target.files); e.target.value = ''; if (fl.length) addFiles(fl); };
+document.getElementById('fLib').onchange = e => { const fl = Array.from(e.target.files); e.target.value = ''; if (fl.length) addFiles(fl); };
+
+async function saveMeal() {
+  syncForm();
+  const f = S.form, btn = document.getElementById('save');
+  if (!f.name.trim()) { toast('Nhập tên bữa'); return; }
+  btn.disabled = true; btn.textContent = 'Đang lưu...';
+  try {
+    const rec = {
+      day: S.day, name: f.name.trim(), note: f.note.trim() || null,
+      eaten_at: new Date(S.day + 'T' + f.time + ':00').toISOString(),
+      est_p: num(f.p), est_c: num(f.c), est_f: num(f.f)
+    };
+    let id = f.id;
+    if (id) {
+      const r = await sb.from('meals').update(rec).eq('id', id); if (r.error) throw r.error;
+    } else {
+      rec.client_id = S.target.id;
+      const r = await sb.from('meals').insert(rec).select('id').single(); if (r.error) throw r.error;
+      id = r.data.id;
+    }
+    const removed = f.photos.filter(p => p.removed && p.id);
+    if (removed.length) {
+      await sb.storage.from(BUCKET).remove(removed.map(p => p.path));
+      const r = await sb.from('meal_photos').delete().in('id', removed.map(p => p.id)); if (r.error) throw r.error;
+    }
+    for (const p of f.photos) {
+      if (p.removed) continue;
+      if (p.id) { const r = await sb.from('meal_photos').update({ caption: p.caption.trim() || null }).eq('id', p.id); if (r.error) throw r.error; }
+      else if (p.blob) {
+        const path = S.target.id + '/' + id + '/' + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + Math.random().toString(16).slice(2)) + '.jpg';
+        const up = await sb.storage.from(BUCKET).upload(path, p.blob, { contentType: 'image/jpeg' }); if (up.error) throw up.error;
+        const r = await sb.from('meal_photos').insert({ meal_id: id, client_id: S.target.id, path: path, caption: p.caption.trim() || null }); if (r.error) throw r.error;
+      }
+    }
+    await loadWeek(); S.view = 'home'; vHome();
+  } catch (e) { fail(e); btn.disabled = false; btn.textContent = 'Lưu'; }
+}
+async function deleteMeal() {
+  if (!confirm('Xóa bữa này cùng ảnh của nó?')) return;
+  try {
+    const paths = S.form.photos.filter(p => p.path).map(p => p.path);
+    if (paths.length) await sb.storage.from(BUCKET).remove(paths);
+    const r = await sb.from('meals').delete().eq('id', S.form.id); if (r.error) throw r.error;
+    await loadWeek(); S.view = 'home'; vHome();
+  } catch (e) { fail(e); }
+}
+
+/* ---------- PT: danh sách khách ---------- */
+async function openPtList() {
+  try {
+    loading();
+    const cr = await sb.from('profiles').select('*').eq('role', 'client').order('full_name'); if (cr.error) throw cr.error;
+    const today = ds(new Date()), since = ds(addDays(new Date(), -13));
+    const mr = await sb.from('meals').select('id,client_id,day,pt_confirmed_at,est_p,est_c,est_f,pt_p,pt_c,pt_f').gte('day', since); if (mr.error) throw mr.error;
+    S.clients = (cr.data || []).map(c => {
+      const ms = (mr.data || []).filter(m => m.client_id === c.id);
+      const td = ms.filter(m => m.day === today);
+      let k = 0; td.forEach(m => { const e = eff(m); if (e) k += e.k; });
+      return { prof: c, todayCount: td.length, todayK: k, unconf: ms.filter(m => !m.pt_confirmed_at).length };
+    });
+    S.view = 'ptlist'; vPtList();
+  } catch (e) { fail(e); }
+}
+function vPtList() {
+  const d = new Date();
+  const wait = S.clients.filter(c => c.unconf > 0);
+  const row = (c, sub, id) => '<div class="rw" data-c="' + c.prof.id + '"><div class="mid"><div class="n">' + esc(c.prof.full_name || c.prof.email) + '</div><div class="m" style="margin-top:2px">' + sub + '</div></div><span class="ac" style="font-size:12px;align-self:center">Mở</span></div>';
+  $app.innerHTML = '<div class="wrap"><div class="top"><div class="k">Huấn luyện viên &nbsp;&middot;&nbsp; ' + WD[d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '</div></div>' +
+    '<div class="t">Khách hàng</div>' +
+    (wait.length ? '<div class="sec" style="margin-top:4px">Chờ chốt</div>' + wait.map(c => row(c, c.unconf + ' bữa chưa chốt (14 ngày gần đây)')).join('') : '') +
+    '<div class="sec">Tất cả khách</div>' +
+    (S.clients.length ? S.clients.map(c => row(c, c.todayCount ? c.todayCount + ' bữa, ' + fmt(c.todayK) + ' / ' + fmt(c.prof.kcal_goal) + ' kcal' : 'Chưa ghi hôm nay')).join('') :
+      '<div class="m" style="padding:16px 0">Chưa có khách. Tạo tài khoản khách trong Supabase, Authentication, Users.</div>') +
+    '<div class="foot"><span></span><span class="lk" id="out">Thoát</span></div></div>';
+  $app.querySelectorAll('.rw').forEach(el => el.onclick = () => {
+    const c = S.clients.find(x => x.prof.id === el.dataset.c); S.day = ds(new Date()); openHome(c.prof);
+  });
+  document.getElementById('out').onclick = logout;
+}
+
+/* ---------- PT: chốt macro ---------- */
+async function openPtMeal(m) { S.pm = m; S.view = 'ptmeal'; vPtMeal(); }
+function vPtMeal() {
+  const m = S.pm, t = S.target;
+  const ph = (m.meal_photos || []).slice().sort((a, b) => a.created_at < b.created_at ? -1 : 1);
+  const imgs = ph.map(p => (urlCache[p.path] ? '<img class="big" src="' + urlCache[p.path] + '" alt="">' : '') + (p.caption ? '<div class="m" style="margin-top:4px">' + esc(p.caption) + '</div>' : '')).join('');
+  const has = v => v !== null && v !== undefined;
+  const src = m.pt_confirmed_at ? [m.pt_p, m.pt_c, m.pt_f] : [m.est_p, m.est_c, m.est_f];
+  const est = (has(m.est_p) || has(m.est_c) || has(m.est_f)) ? 'Khách ước lượng &nbsp; P' + fmt(m.est_p || 0) + ' C' + fmt(m.est_c || 0) + ' F' + fmt(m.est_f || 0) + ' &nbsp; ' + fmt(kc(m.est_p || 0, m.est_c || 0, m.est_f || 0)) + ' kcal' : 'Khách không nhập macro';
+  $app.innerHTML = '<div class="wrap"><div class="top"><div class="k">' + esc(t.full_name || t.email) + ' &nbsp;&middot;&nbsp; ' + hhmm(m.eaten_at) + '</div><span class="lk" id="cancel">Đóng</span></div>' +
+    '<div class="t">' + esc(m.name) + '</div>' + (imgs || '<div class="m">Không có ảnh</div>') +
+    (m.note ? '<div class="m" style="margin-top:14px">Khách ghi: ' + esc(m.note) + '</div>' : '') +
+    '<div class="m" style="margin-top:12px">' + est + '</div>' +
+    '<div class="sec">PT chốt</div>' +
+    '<div class="mc"><div><span class="m">P</span><input id="tP" class="in" type="number" step="any" inputmode="decimal" value="' + (has(src[0]) ? src[0] : '') + '"></div>' +
+    '<div><span class="m">C</span><input id="tC" class="in" type="number" step="any" inputmode="decimal" value="' + (has(src[1]) ? src[1] : '') + '"></div>' +
+    '<div><span class="m">F</span><input id="tF" class="in" type="number" step="any" inputmode="decimal" value="' + (has(src[2]) ? src[2] : '') + '"></div>' +
+    '<div><span class="m">kcal</span><b id="tK"></b></div></div>' +
+    '<div class="m" style="margin-top:18px">Ghi chú của PT</div><textarea id="tN" class="in" rows="2">' + esc(m.pt_note || '') + '</textarea>' +
+    (m.pt_confirmed_at ? '<div class="foot"><span></span><span class="lk ac" id="unconf">Bỏ chốt</span></div>' : '') +
+    '</div><div class="bar"><div><button class="bt" id="ok">Chốt macro</button></div></div>';
+  const calc = () => { const a = [g('tP'), g('tC'), g('tF')]; document.getElementById('tK').textContent = a.every(v => v === '') ? '' : fmt(kc(Number(a[0]) || 0, Number(a[1]) || 0, Number(a[2]) || 0)); };
+  calc(); ['tP', 'tC', 'tF'].forEach(id => document.getElementById(id).oninput = calc);
+  document.getElementById('cancel').onclick = () => { S.view = 'home'; vHome(); };
+  const done = async upd => {
+    try { const r = await sb.from('meals').update(upd).eq('id', m.id); if (r.error) throw r.error; await loadWeek(); S.view = 'home'; vHome(); } catch (e) { fail(e); }
+  };
+  document.getElementById('ok').onclick = () => {
+    if (g('tP') === '' && g('tC') === '' && g('tF') === '') { toast('Nhập ít nhất một số P, C hoặc F'); return; }
+    done({ pt_p: num(g('tP')) || 0, pt_c: num(g('tC')) || 0, pt_f: num(g('tF')) || 0, pt_note: g('tN').trim() || null, pt_confirmed_at: new Date().toISOString() });
+  };
+  if (m.pt_confirmed_at) document.getElementById('unconf').onclick = () => done({ pt_p: null, pt_c: null, pt_f: null, pt_note: null, pt_confirmed_at: null });
+}
+
+/* ---------- PT: mục tiêu của khách ---------- */
+function vGoals() {
+  const t = S.target;
+  const fld = (id, l, v) => '<div><span class="m">' + l + '</span><input id="' + id + '" class="in" type="number" step="any" inputmode="decimal" value="' + v + '"></div>';
+  $app.innerHTML = '<div class="wrap"><div class="top"><div class="k">Mục tiêu</div><span class="lk" id="cancel">Đóng</span></div>' +
+    '<div class="t">' + esc(t.full_name || t.email) + '</div>' +
+    '<div class="m">Tên hiển thị</div><input id="gName" class="in" value="' + esc(t.full_name || '') + '">' +
+    '<div class="m" style="margin-top:20px">Mục tiêu mỗi ngày</div>' +
+    '<div class="mc">' + fld('gK', 'kcal', t.kcal_goal) + fld('gP', 'P', t.p_goal) + fld('gC', 'C', t.c_goal) + fld('gF', 'F', t.f_goal) + '</div>' +
+    '</div><div class="bar"><div><button class="bt" id="save">Lưu</button></div></div>';
+  document.getElementById('cancel').onclick = () => { S.view = 'home'; vHome(); };
+  document.getElementById('save').onclick = async () => {
+    try {
+      const upd = { full_name: g('gName').trim() || null, kcal_goal: num(g('gK')) || 0, p_goal: num(g('gP')) || 0, c_goal: num(g('gC')) || 0, f_goal: num(g('gF')) || 0 };
+      const r = await sb.from('profiles').update(upd).eq('id', t.id).select().single(); if (r.error) throw r.error;
+      S.target = r.data; S.view = 'home'; vHome();
+    } catch (e) { fail(e); }
+  };
+}
+
+(async function boot() {
+  loading();
+  const r = await sb.auth.getSession();
+  if (!r.data.session) return vLogin();
+  await enter(r.data.session.user);
+})();
+</script>
+</body>
+</html>
