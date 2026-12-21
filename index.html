@@ -286,7 +286,39 @@ body.wide .rl span{display:inline}
 const SUPABASE_URL = 'https://rtprrtmoxrvcykqpmkbd.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_gCjPJ0F8k0_dSL8_TYVfJw_7zn9Vts8';
 const BUCKET = 'meal-photos';
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+/* PT: dữ liệu đã tải được giữ trong bộ nhớ để chuyển màn hiện ngay, bản mới tải ngầm phía sau */
+const RC = { map: new Map(), busy: new Map(), gen: 0, on: false, timer: 0 };
+const rcClear = () => { RC.map.clear(); RC.busy.clear(); RC.gen++; };
+function rcLoad(key, url, opt) {
+  if (RC.busy.has(key)) return RC.busy.get(key);
+  const gen = RC.gen;
+  const p = fetch(url, opt).then(async r => {
+    const v = { body: await r.text(), status: r.status, headers: [...r.headers] };
+    if (r.ok && gen === RC.gen) RC.map.set(key, v);
+    return v;
+  }).finally(() => { if (RC.busy.get(key) === p) RC.busy.delete(key); });
+  RC.busy.set(key, p);
+  return p;
+}
+async function rcFetch(url, opt) {
+  const u = String(url), method = ((opt && opt.method) || 'GET').toUpperCase();
+  const rest = u.indexOf('/rest/v1/') > -1;
+  if (method !== 'GET' || !rest) {
+    /* có ghi dữ liệu thì bỏ hết bản cũ */
+    const write = method !== 'GET' && method !== 'HEAD' && (rest || u.indexOf('/functions/v1/') > -1);
+    if (write) rcClear();
+    try { return await fetch(url, opt); } finally { if (write) rcClear(); }
+  }
+  if (!RC.on) return fetch(url, opt);
+  const key = u + '|' + (new Headers((opt && opt.headers) || {}).get('accept') || '');
+  const make = v => new Response(v.status === 204 ? null : v.body, { status: v.status, headers: v.headers });
+  const old = RC.map.get(key);
+  if (!old) return make(await rcLoad(key, url, opt));
+  const o = Object.assign({}, opt); delete o.signal;
+  rcLoad(key, url, o).then(v => { if (v.status < 300 && v.body !== old.body) rcChanged(); }).catch(() => { });
+  return make(old);
+}
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: rcFetch } });
 const $app = document.getElementById('app');
 const WD = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 const S = { me: null, view: 'login', target: null, day: null, meals: [], form: null, pm: null, clients: [], pt: null };
@@ -331,7 +363,14 @@ function toast(msg) {
   setTimeout(() => el.remove(), 3200);
 }
 function fail(e) { console.error(e); toast((e && e.message) ? e.message : 'Có lỗi, thử lại'); }
-function loading() { if (S.keep) return; $app.innerHTML = '<div class="wrap"><div style="padding-top:40vh">' + brandL() + '</div></div>'; }
+function loading() {
+  if (S.keep) return;
+  const show = () => { $app.innerHTML = '<div class="wrap"><div style="padding-top:40vh">' + brandL() + '</div></div>'; };
+  if (!RC.on) return show();
+  /* PT: giữ màn cũ, chỉ hiện logo chờ khi tải lâu */
+  const mark = $app.firstChild; clearTimeout(RC.timer);
+  RC.timer = setTimeout(() => { if ($app.firstChild === mark) show(); }, 300);
+}
 
 async function signed(paths) {
   const need = paths.filter(p => p && !urlCache[p]);
@@ -380,9 +419,10 @@ async function enter(user) {
   const r = await sb.from('profiles').select('*').eq('id', user.id).single();
   if (r.error || !r.data) { await sb.auth.signOut(); return vLogin('Tài khoản chưa có hồ sơ, báo PT.'); }
   S.me = r.data; S.day = ds(new Date());
-  if (S.me.role === 'pt') await openPtList(); else await openHome(S.me);
+  RC.on = S.me.role === 'pt';
+  if (RC.on) { await openPtList(); ptWarm(); } else await openHome(S.me);
 }
-async function logout() { await sb.auth.signOut(); S.cid = null; S.clients = []; S.me = null; S.ok = null; S.foods = null; S.form = null; vLogin(); }
+async function logout() { RC.on = false; clearTimeout(RC.timer); rcClear(); await sb.auth.signOut(); S.cid = null; S.clients = []; S.me = null; S.ok = null; S.foods = null; S.form = null; vLogin(); }
 
 /* ---------- tiện ích chung ---------- */
 const NORM = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
@@ -1007,6 +1047,46 @@ function vPtList() {
   $app.querySelectorAll('.rw').forEach(el => el.onclick = () => openClient(el.dataset.c));
 }
 
+/* dữ liệu mới khác bản đang hiện thì vẽ lại đúng màn đang đứng */
+let rcTimer = 0;
+function rcChanged() {
+  clearTimeout(rcTimer);
+  rcTimer = setTimeout(async () => {
+    if (!RC.on || !S.me) return;
+    const v = S.view, t = S.target && S.target.id, day = S.day, screen = $app.firstChild;
+    /* đang gõ dở thì không vẽ lại */
+    const typing = () => [...$app.querySelectorAll('input:not(#lq),textarea')].some(e => e === document.activeElement || e.value !== e.defaultValue);
+    const same = () => RC.on && S.view === v && (S.target && S.target.id) === t && S.day === day && $app.firstChild === screen && !typing();
+    if (!same()) return;
+    try {
+      if (v === 'ptlist') { await fetchClients(); if (same()) vPtList(); }
+      else if (v === 'home') { await loadWeek(); if (same()) vHome(); }
+      else if (v === 'menu') { await loadMenu(S.target); if (same()) vMenu(); }
+      else if (v === 'goal') { await loadGoal(S.target); if (same()) vGoalView(); }
+      else if (v === 'wait') await openWait();
+      else if (v === 'lib') await openLibrary(true);
+    } catch (e) { }
+  }, 80);
+}
+/* tải sẵn các màn của PT ngay sau khi đăng nhập */
+async function ptWarm() {
+  const quiet = p => Promise.resolve(p).catch(() => { });
+  const since = ds(addDays(new Date(), -13));
+  quiet(sb.from('meals').select('*, meal_photos(*)').is('pt_confirmed_at', null).gte('day', since).order('eaten_at', { ascending: false }).then(r => r));
+  quiet(sb.from('foods').select('*').order('name').then(r => r));
+  quiet(sb.from('profiles').select('id,full_name,email').then(r => r));
+  const ws = weekStart(ds(new Date())), end = addDays(new Date(), -1);
+  for (const c of S.clients) {
+    if (!RC.on) return;
+    const id = c.prof.id;
+    await Promise.all([
+      quiet(sb.from('meals').select('*, meal_photos(*)').eq('client_id', id).gte('day', ds(ws)).lte('day', ds(addDays(ws, 6))).order('eaten_at').then(r => r)),
+      quiet(sb.from('menu_items').select('*').eq('client_id', id).order('sort').order('created_at').then(r => r)),
+      quiet(sb.from('meals').select('day,pt_confirmed_at,est_p,est_c,est_f,pt_p,pt_c,pt_f').eq('client_id', id).gte('day', ds(addDays(end, -6))).lte('day', ds(end)).then(r => r))
+    ]);
+  }
+}
+
 /* ---------- PT: thêm khách (gọi hàm create-client trên Supabase) ---------- */
 function genPw() {
   const a = 'abcdefghjkmnpqrstuvwxyz23456789', r = new Uint32Array(8); crypto.getRandomValues(r);
@@ -1468,16 +1548,18 @@ function vHistoryDay() {
 }
 
 /* ---------- Thư viện món ăn ---------- */
-async function openLibrary() {
+async function openLibrary(keep) {
   try {
-    loading();
+    if (keep !== true) loading();
     const r = await sb.from('foods').select('*').order('name'); if (r.error) throw r.error;
     S.foods = r.data || []; S.owners = {};
     if (isPt()) {
       const p = await sb.from('profiles').select('id,full_name,email'); if (p.error) throw p.error;
       (p.data || []).forEach(x => { S.owners[x.id] = x.full_name || x.email || ''; });
     }
-    S.lq = ''; S.view = 'lib'; vLibrary();
+    if (keep !== true) S.lq = '';
+    else if (S.view !== 'lib') return;
+    S.view = 'lib'; vLibrary();
   } catch (e) { fail(e); }
 }
 function ownedHtml() {
