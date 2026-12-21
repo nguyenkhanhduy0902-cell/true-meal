@@ -413,7 +413,8 @@ const NAV = (() => {
   const closeDrawer = () => document.body.classList.remove('drawer');
   async function openDrawer() {
     const paint = () => {
-      drw.innerHTML = '<div class="ov"></div><div class="pn"><div class="t" style="margin-top:0">Khách hàng</div>' + (S.clients.length ? S.clients.map(clientRow).join('') : '<div class="m">Chưa có khách</div>') + '</div>';
+      drw.innerHTML = '<div class="ov"></div><div class="pn"><div class="t" style="margin-top:0">Khách hàng</div>' + (S.clients.length ? S.clients.map(clientRow).join('') : '<div class="m">Chưa có khách</div>') + '<button class="bt ghost" id="addc" style="margin-top:20px">Thêm khách</button></div>';
+      drw.querySelector('#addc').onclick = () => { closeDrawer(); vAddClient(); };
       drw.querySelector('.ov').onclick = closeDrawer;
       drw.querySelectorAll('.rw').forEach(el => el.onclick = () => { closeDrawer(); openClient(el.dataset.c); });
     };
@@ -875,9 +876,76 @@ function vPtList() {
   const d = new Date();
   $app.innerHTML = '<div class="wrap tbp">' + brandH() + '<div class="k">' + WD[d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '</div>' +
     '<div class="t">Khách hàng</div>' +
-    (S.clients.length ? S.clients.map(clientRow).join('') : '<div class="m" style="padding:16px 0">Chưa có khách. Tạo tài khoản khách trong Supabase, Authentication, Users.</div>') +
-    '</div>' + tabbar('clients');
+    (S.clients.length ? S.clients.map(clientRow).join('') : '<div class="m" style="padding:16px 0">Chưa có khách nào.</div>') +
+    '<button class="bt ghost" id="addc" style="margin-top:20px">Thêm khách</button></div>' + tabbar('clients');
+  document.getElementById('addc').onclick = () => vAddClient();
   $app.querySelectorAll('.rw').forEach(el => el.onclick = () => openClient(el.dataset.c));
+}
+
+/* ---------- PT: thêm khách (gọi hàm create-client trên Supabase) ---------- */
+function genPw() {
+  const a = 'abcdefghjkmnpqrstuvwxyz23456789', r = new Uint32Array(8); crypto.getRandomValues(r);
+  return Array.from(r, x => a[x % a.length]).join('');
+}
+async function callFn(body) {
+  const r = await sb.functions.invoke('create-client', { body: body });
+  if (r.error) {
+    let m = '';
+    try { const j = await r.error.context.json(); m = j.error; } catch (e) { }
+    if (!m) m = /fetch|send/i.test(r.error.message || '') ? 'Chưa gọi được hàm create-client. Kiểm tra đã deploy trên Supabase chưa.' : (r.error.message || 'Có lỗi, thử lại');
+    throw new Error(m);
+  }
+  if (r.data && r.data.error) throw new Error(r.data.error);
+  return r.data || {};
+}
+function copyText(t) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+  const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select();
+  try { document.execCommand('copy'); } finally { a.remove(); }
+  return Promise.resolve();
+}
+function vAddClient() {
+  S.view = 'addc'; window.scrollTo(0, 0);
+  const fld = (id, l) => '<div><span class="ml">' + l + '</span><input id="' + id + '" class="in" type="number" step="any" inputmode="decimal"></div>';
+  $app.innerHTML = '<div class="wrap frm"><div class="top"><span class="bk" id="cancel"><b>&lsaquo;</b>Khách hàng</span><div class="k">Thêm khách</div></div>' +
+    '<div class="t">Khách mới</div>' +
+    '<div class="fl" style="margin-top:14px">Tên khách<i class="req">Bắt buộc</i></div><input id="aN" class="in" autocomplete="off">' +
+    '<div class="fl">Email đăng nhập<i class="req">Bắt buộc</i></div><input id="aE" class="in" type="email" autocapitalize="none" autocomplete="off" spellcheck="false">' +
+    '<div class="fl">Mật khẩu tạm<i class="req">Bắt buộc</i></div><div class="fh">Khách đổi lại trong Cài đặt sau khi đăng nhập</div>' +
+    '<div style="display:flex;gap:16px;align-items:flex-end"><input id="aP" class="in" autocomplete="off" autocapitalize="none" spellcheck="false" style="flex:1"><span class="lk" id="gen" style="margin-bottom:10px">Tạo mới</span></div>' +
+    '<div class="fl">Mục tiêu mỗi ngày<i>Không bắt buộc</i></div><div class="fh">Để trống thì điền sau ở tab Mục tiêu của khách</div>' +
+    '<div class="mc">' + fld('aK', 'Kcal') + fld('aPp', 'P') + fld('aC', 'C') + fld('aF', 'F') + '</div>' +
+    '<div class="err" id="err"></div><div style="height:70px"></div>' +
+    '</div><div class="bar"><div><button class="bt" id="save">Tạo tài khoản</button></div></div>' + tabbar('addc');
+  document.getElementById('aP').value = genPw();
+  document.getElementById('gen').onclick = () => { document.getElementById('aP').value = genPw(); };
+  document.getElementById('cancel').onclick = () => isDesk() && S.clients.length ? (openPtList(), NAV.openDrawer()) : openPtList();
+  const er = document.getElementById('err');
+  $app.querySelectorAll('.in').forEach(i => i.addEventListener('input', () => { er.textContent = ''; }));
+  document.getElementById('save').onclick = async () => {
+    const name = g('aN').trim(), email = g('aE').trim().toLowerCase(), pw = g('aP').trim();
+    if (!name) { er.textContent = 'Nhập tên khách'; return; }
+    if (!/^\S+@\S+\.\S+$/.test(email)) { er.textContent = 'Email chưa đúng'; return; }
+    if (pw.length < 6) { er.textContent = 'Mật khẩu ít nhất 6 ký tự'; return; }
+    const btn = document.getElementById('save'); btn.disabled = true; btn.textContent = 'Đang tạo...';
+    try {
+      const r = await callFn({ action: 'create', name: name, email: email, password: pw, kcal_goal: num(g('aK')), p_goal: num(g('aPp')), c_goal: num(g('aC')), f_goal: num(g('aF')) });
+      try { await fetchClients(); } catch (e) { }
+      vCreds({ title: 'Đã tạo tài khoản', name: name, email: email, pw: pw, id: r.id, create: true });
+    } catch (e) { er.textContent = e.message; btn.disabled = false; btn.textContent = 'Tạo tài khoản'; }
+  };
+}
+function vCreds(x) {
+  S.view = 'creds'; window.scrollTo(0, 0);
+  const txt = 'True Meal\n' + location.origin + location.pathname + '\nEmail: ' + x.email + '\nMật khẩu: ' + x.pw + '\nĐăng nhập xong vào Cài đặt để đổi mật khẩu.';
+  $app.innerHTML = '<div class="wrap"><div class="k">' + esc(x.name) + '</div><div class="t">' + x.title + '</div>' +
+    '<div class="m">Gửi nội dung này cho khách qua Zalo. Mật khẩu chỉ hiện ở đây một lần.</div>' +
+    '<div style="margin-top:16px;padding:14px 16px;border:.5px solid #B9B3A6;white-space:pre-wrap;line-height:1.6;font-size:14px;user-select:all;word-break:break-all">' + esc(txt) + '</div>' +
+    '<button class="bt" id="cp" style="margin-top:16px">Sao chép</button>' +
+    '<div class="foot"><span class="lk" id="op">Mở hồ sơ khách</span>' + (x.create ? '<span class="lk" id="mo">Thêm khách khác</span>' : '') + '</div></div>' + tabbar('addc');
+  document.getElementById('cp').onclick = () => copyText(txt).then(() => toast('Đã sao chép'), () => toast('Không sao chép được, bấm giữ để chọn chữ'));
+  document.getElementById('op').onclick = () => x.create ? openClient(x.id) : vGoals();
+  if (x.create) document.getElementById('mo').onclick = () => vAddClient();
 }
 
 /* ---------- PT: chờ chốt (14 ngày gần đây) ---------- */
@@ -968,8 +1036,17 @@ function vGoals() {
     '<div class="mc">' + fld('gK', 'kcal', t.kcal_goal) + fld('gP', 'P', t.p_goal) + fld('gC', 'C', t.c_goal) + fld('gF', 'F', t.f_goal) + '</div>' +
     '<div class="m" style="margin-top:20px">Mục tiêu thể hình (hiện dưới tên khách)</div><input id="gText" class="in" placeholder="Giảm mỡ, giữ cơ · 68 kg về 64 kg" value="' + esc(t.goal_text || '') + '">' +
     '<div class="m" style="margin-top:20px">Note cho khách</div><textarea id="gWhy" class="in" rows="5" placeholder="Vì sao khách ăn như vậy, lưu ý riêng cho khách">' + esc(t.why_note || '') + '</textarea>' +
+    '<div class="st2" style="margin-top:34px">Tài khoản</div>' +
+    (t.email ? '<div class="ln2" style="cursor:default"><span>Email</span><span>' + esc(t.email) + '</span></div>' : '') +
+    '<div class="ln2" id="rst"><span>Đặt lại mật khẩu</span><span>&rsaquo;</span></div><div style="height:80px"></div>' +
     '</div><div class="bar"><div><button class="bt" id="save">Lưu</button></div></div>' + tabbar('goals');
   bindPtHead();
+  document.getElementById('rst').onclick = async () => {
+    if (!confirm('Đặt mật khẩu mới cho ' + (t.full_name || t.email || 'khách này') + '? Mật khẩu cũ sẽ không dùng được nữa.')) return;
+    const pw = genPw();
+    try { const r = await callFn({ action: 'reset', id: t.id, password: pw }); vCreds({ title: 'Đã đặt lại mật khẩu', name: t.full_name || '', email: r.email || t.email || '', pw: pw, id: t.id }); }
+    catch (e) { fail(e); }
+  };
   document.getElementById('save').onclick = async () => {
     try {
       const upd = { full_name: g('gName').trim() || null, kcal_goal: num(g('gK')) || 0, p_goal: num(g('gP')) || 0, c_goal: num(g('gC')) || 0, f_goal: num(g('gF')) || 0, goal_text: g('gText').trim() || null, why_note: g('gWhy').trim() || null };
