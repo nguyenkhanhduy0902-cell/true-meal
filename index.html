@@ -305,6 +305,76 @@ body.wide .rl span{display:inline}
 .rg-k .rg-c b{font-size:22px}
 .rg-l{font-size:11px;color:#6B665C;margin-top:4px;white-space:nowrap}
 .rg-l span{font-weight:500;color:#1C1B19}
+/* v13: thực đơn dạng thẻ, thanh P C F theo calo */
+.d+.mcard{margin-top:12px}
+.mb.mcard{display:block;padding:0;border:1px solid #D9C9BB;border-radius:12px;overflow:hidden;margin-bottom:10px}
+.mhd{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:500}
+.mhd b{font-weight:400;font-size:20px;white-space:nowrap}
+.mhd small{font-size:11px;margin-left:4px}
+.mcard .mhd{background:#F0DDD2;color:#8E3F29;padding:9px 12px}
+.mbd{padding:8px 12px 10px}
+.mf{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:3px 0}
+.mf b{font-weight:500;white-space:nowrap}
+.mbar{display:flex;gap:2px;height:8px;margin-top:10px}
+.mleg{display:flex;justify-content:space-between;margin-top:6px;font-size:13px}
+.mleg u{display:inline-block;width:8px;height:8px;margin-right:4px;text-decoration:none}
+.mleg b{font-weight:500}
+.mleg em{display:block;font-style:normal;font-size:11px;color:#6B665C}
+.mtot{background:#A84A30;color:#fff;border-radius:12px;padding:14px;margin-top:4px}
+.mtot .mhd b{font-size:28px}
+.mtot .mleg em{color:#fff;font-size:18px;font-weight:500}
+/* v14: P C F thu gọn, bấm mới mở */
+.mtg{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:6px;padding:10px 0 4px;background:none;border:0;border-top:1px solid #E4D8CD;font:inherit;font-size:13px;color:inherit;cursor:pointer}
+.mtg i{width:7px;height:7px;border-right:1.5px solid #6B665C;border-bottom:1.5px solid #6B665C;transform:rotate(45deg) translate(-2px,-2px)}
+.mcard.open .mtg i{transform:rotate(225deg) translate(-2px,-2px)}
+.mcard.open .mtg{justify-content:flex-end;padding:8px 0 0}
+.mcard.open .mtg span{display:none}
+.mcard.open .mbar{margin-top:6px}
+.mfull{display:none}
+.mcard.open .mfull{display:block}
+/* v15: màn Mục tiêu, cân nặng */
+.gname{font-size:20px;font-weight:500;margin-top:4px}
+.gc{border:1px solid #D9C9BB;border-radius:12px;overflow:hidden;margin-top:10px}
+.gh{display:flex;justify-content:space-between;gap:10px;background:#F0DDD2;color:#8E3F29;font-size:14px;font-weight:500;padding:9px 12px}
+.gb2{padding:10px 12px}
+.wrow{display:flex;justify-content:space-between;align-items:center}
+.wnow{font-size:28px;color:#A84A30}
+.wnow small,.gtar small{font-size:12px;margin-left:4px}
+.pill{border:1px solid #A84A30;background:none;color:#A84A30;border-radius:18px;font:inherit;font-size:13px;padding:8px 14px;cursor:pointer}
+.wbar{height:7px;background:#E4D8CD;margin-top:6px}
+.wbar div{height:7px;background:#A84A30}
+.west{font-size:13px;color:#6B665C;margin-top:7px}
+.gtar{background:#A84A30;color:#fff;border-radius:12px;padding:12px;margin-top:10px}
+.gtar>span{display:block;font-size:13px}
+.gtar>b{display:block;font-weight:400;font-size:30px}
+.gtar>div{display:flex;justify-content:space-between;border-top:1px solid #D08A6E;padding-top:8px;margin-top:4px;font-size:14px}
+.gfold{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;padding:12px;font:inherit;font-size:14px;color:inherit;cursor:pointer}
+.gfold i{width:7px;height:7px;border-right:1.5px solid #6B665C;border-bottom:1.5px solid #6B665C;transform:rotate(45deg)}
+.open .gfold i{transform:rotate(225deg)}
+.gavg{display:none;padding:0 12px 10px}
+.open .gavg{display:block}
+.wt{font-size:16px;font-weight:500}
+.wstep{display:flex;justify-content:center;align-items:center;gap:14px;margin:14px 0}
+.wstep button{width:44px;height:44px;border-radius:50%;border:1px solid #D9C9BB;background:none;font:inherit;font-size:22px;color:inherit;cursor:pointer}
+.wstep input{width:110px;border:0;border-bottom:1px solid #1C1B19;border-radius:0;background:none;text-align:center;font:inherit;font-size:34px;color:inherit;outline:none}
+.whb{display:flex;justify-content:space-between;margin-top:8px;border-color:#A84A30;color:#A84A30;text-transform:none;letter-spacing:0;padding-left:14px;padding-right:14px}
+.bt.ghost.whb{color:#A84A30;border-color:#A84A30}
+.wx{display:block;width:100%;background:none;border:0;font:inherit;font-size:14px;color:#6B665C;padding:12px 0 0;cursor:pointer}
+.wst{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #D9C9BB;border-radius:12px;padding:10px 12px}
+.wst span{display:block;font-size:12px;color:#6B665C}
+.wst b{font-weight:400;font-size:20px}
+.wch{display:block;width:100%;margin:12px 0}
+.wch line{stroke:#6B665C;stroke-dasharray:4 4}
+.wch polyline{fill:none;stroke:#A84A30;stroke-width:2.5}
+.wch circle{fill:#A84A30}
+.wch text{font-size:11px;fill:#1C1B19}
+.wl{display:flex;justify-content:space-between;border-top:1px solid #E4D8CD;padding:11px 0;font-size:14px}
+.wl em{font-style:normal;color:#A84A30;margin-left:8px}
+.wf{display:flex;align-items:center;gap:8px;padding:7px 0;font-size:14px}
+.wf span{flex:1}
+.wf input{width:120px;border:1px solid #D9C9BB;border-radius:8px;background:none;font:inherit;font-size:16px;color:inherit;text-align:right;padding:7px 9px;outline:none}
+.wf input:focus{border-color:#A84A30}
+.wf em{font-style:normal;width:18px;font-size:12px;color:#6B665C}
 </style>
 </head>
 <body>
@@ -1277,12 +1347,16 @@ function vPtMeal(m, t, back, after) {
 function vGoals() {
   const t = S.target;
   const fld = (id, l, v) => '<div><span class="m">' + l + '</span><input id="' + id + '" class="in" type="number" step="any" inputmode="decimal" value="' + v + '"></div>';
+  const wrow = (id, l, v, u, ph) => '<label class="wf"><span>' + l + '</span><input id="' + id + '" type="text"' + (u ? ' inputmode="decimal"' : '') + ' placeholder="' + (ph || '') + '" value="' + esc(v == null ? '' : (u ? kgf(v) : v)) + '"><em>' + u + '</em></label>';
   S.view = 'goals';
   $app.innerHTML = '<div class="wrap">' + ptHead('goals') +
     '<div class="m" style="margin-top:14px">Tên hiển thị</div><input id="gName" class="in" value="' + esc(t.full_name || '') + '">' +
     '<div class="m" style="margin-top:20px">Mục tiêu mỗi ngày</div>' +
     '<div class="mc">' + fld('gK', 'kcal', t.kcal_goal) + fld('gP', 'P', t.p_goal) + fld('gC', 'C', t.c_goal) + fld('gF', 'F', t.f_goal) + '</div>' +
     '<div class="m" style="margin-top:20px">Mục tiêu thể hình (hiện dưới tên khách)</div><input id="gText" class="in" placeholder="Giảm mỡ, giữ cơ · 68 kg về 64 kg" value="' + esc(t.goal_text || '') + '">' +
+    ('w_start' in t ? '<div class="gc"><div class="gh"><span>Cân nặng</span></div><div class="gb2">' +
+      wrow('gWd', 'Hướng', t.w_dir, '', 'Giảm cân') + wrow('gWs', 'Bắt đầu', t.w_start, 'kg') + wrow('gWn', 'Hiện tại', t.w_now, 'kg') + wrow('gWt', 'Đích', t.w_target, 'kg') + wrow('gWr', 'Tốc độ mỗi tuần', t.w_rate, 'kg') +
+      '</div></div>' : '<div class="m" style="margin-top:20px">Muốn nhập cân nặng: chạy file tm_update_weight.sql trong Supabase trước.</div>') +
     '<div class="m" style="margin-top:20px">Note cho khách</div><textarea id="gWhy" class="in" rows="5" placeholder="Vì sao khách ăn như vậy, lưu ý riêng cho khách">' + esc(t.why_note || '') + '</textarea>' +
     '<div class="st2" style="margin-top:34px">Tài khoản</div>' +
     (t.email ? '<div class="ln2" style="cursor:default"><span>Email</span><span>' + esc(t.email) + '</span></div>' : '') +
@@ -1298,10 +1372,109 @@ function vGoals() {
   document.getElementById('save').onclick = async () => {
     try {
       const upd = { full_name: g('gName').trim() || null, kcal_goal: num(g('gK')) || 0, p_goal: num(g('gP')) || 0, c_goal: num(g('gC')) || 0, f_goal: num(g('gF')) || 0, goal_text: g('gText').trim() || null, why_note: g('gWhy').trim() || null };
+      let newNow = null;
+      if ('w_start' in t) {
+        for (const id of ['gWs', 'gWn', 'gWt', 'gWr']) {
+          const x = dec(g(id));
+          if (g(id).trim() && (x == null || x <= 0 || (id !== 'gWr' && (x <= 20 || x >= 300)))) return toast('Ô cân nặng chỉ nhập số, ví dụ 66,5');
+        }
+        Object.assign(upd, { w_dir: g('gWd').trim() || null, w_start: dec(g('gWs')), w_target: dec(g('gWt')), w_rate: dec(g('gWr')) });
+        const n = dec(g('gWn'));
+        if (n == null) upd.w_now = null; else if (t.w_now == null || n !== Number(t.w_now)) newNow = n;
+      }
       const r = await sb.from('profiles').update(upd).eq('id', t.id).select().single(); if (r.error) throw r.error;
+      if (newNow != null) await logWeight(r.data, newNow);
       S.target = r.data; S.view = 'home'; vHome();
     } catch (e) { fail(e); }
   };
+}
+
+/* ---------- Cân nặng ---------- */
+const kgf = v => Number(v).toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+const dec = v => { const x = String(v).trim().replace(',', '.'); return x === '' || isNaN(Number(x)) ? null : Number(x); };
+const dm2 = d => pad(d.getDate()) + '/' + pad(d.getMonth() + 1);
+function weightInfo(t) {
+  if (t.w_start == null || t.w_target == null) return null;
+  const a = Number(t.w_start), b = Number(t.w_target), n = t.w_now == null ? a : Number(t.w_now), rate = Number(t.w_rate) || 0;
+  const left = Math.round(Math.abs(b - n) * 10) / 10;
+  const done = b < a ? n <= b : b > a ? n >= b : left <= 0.5;
+  const pct = b === a ? (done ? 1 : 0) : Math.max(0, Math.min(1, (n - a) / (b - a)));
+  let est;
+  if (done) est = b === a ? 'Đang giữ đúng mức' : 'Đã đạt đích';
+  else if (rate > 0) { const w = Math.max(1, Math.ceil(left / rate - 1e-9)); est = 'Còn khoảng ' + w + ' tuần, quanh ' + dm2(addDays(new Date(), w * 7)); }
+  else est = 'Còn ' + kgf(left) + ' kg';
+  return { a: a, b: b, n: n, left: left, pct: pct, est: est };
+}
+function weightCard(t) {
+  const w = weightInfo(t); if (!w) return '';
+  return '<div class="gc"><div class="gh"><span>' + esc(t.w_dir || 'Cân nặng') + '</span><span>' + kgf(w.a) + ' → ' + kgf(w.b) + ' kg</span></div><div class="gb2">' +
+    '<div class="wrow"><div class="wnow">' + kgf(w.n) + '<small>kg</small></div><button type="button" class="pill" id="wup">Cập nhật</button></div>' +
+    '<div class="wbar"><div style="width:' + Math.round(w.pct * 100) + '%"></div></div><div class="west">' + w.est + '</div></div></div>';
+}
+function openWeight() {
+  const t = S.target, w = weightInfo(t);
+  const ov = document.createElement('div'); ov.className = 'ov';
+  const sh = document.createElement('div'); sh.className = 'sh';
+  sh.innerHTML = '<div><div class="wt">Cân nặng hôm nay</div><div class="wstep"><button type="button" id="wm">−</button><input id="wv" type="text" inputmode="decimal" value="' + kgf(w.n) + '"><span>kg</span><button type="button" id="wpl">+</button></div>' +
+    '<button type="button" class="bt" id="wsv">Lưu</button><button type="button" class="bt ghost whb" id="whi"><span>Xem lịch sử</span><span>&rsaquo;</span></button><button type="button" class="wx" id="wx">Huỷ</button></div>';
+  const close = () => { ov.remove(); sh.remove(); };
+  document.body.appendChild(ov); document.body.appendChild(sh);
+  const inp = sh.querySelector('#wv');
+  const step = d => { const v = dec(inp.value); inp.value = kgf((v == null ? w.n : v) + d); };
+  sh.querySelector('#wm').onclick = () => step(-0.1);
+  sh.querySelector('#wpl').onclick = () => step(0.1);
+  ov.onclick = close; sh.querySelector('#wx').onclick = close;
+  sh.querySelector('#whi').onclick = () => { close(); openWeightHistory(); };
+  const btn = sh.querySelector('#wsv');
+  btn.onclick = async () => {
+    const v = dec(inp.value);
+    if (v == null || v <= 20 || v >= 300) return toast('Nhập cân nặng từ 21 đến 299 kg');
+    btn.disabled = true;
+    try {
+      await logWeight(t, Math.round(v * 10) / 10);
+      close(); toast('Đã lưu cân nặng'); if (S.view === 'goal' && S.target === t) vGoalView();
+    } catch (e) { btn.disabled = false; fail(e); }
+  };
+}
+async function logWeight(t, kg) {
+  const r = await sb.rpc('tm_log_weight', { p_client: t.id, p_kg: kg, p_day: ds(new Date()) });
+  if (r.error) throw r.error;
+  t.w_now = kg; if (S.me && S.me.id === t.id) S.me.w_now = kg;
+}
+async function openWeightHistory() {
+  const t = S.target;
+  try {
+    loading();
+    const r = await sb.from('weight_logs').select('day,kg').eq('client_id', t.id).order('day');
+    if (r.error) throw r.error;
+    S.wlog = r.data || []; S.view = 'whist'; window.scrollTo(0, 0); vWeightHistory();
+  } catch (e) { fail(e); S.view = 'goal'; vGoalView(); }
+}
+function weightChart(logs, target) {
+  const xs = logs.map(l => parse(l.day).getTime()), ys = logs.map(l => Number(l.kg));
+  const lo = Math.min(target, ...ys), hi = Math.max(target, ...ys), sp = hi - lo || 1, x0 = xs[0], xw = xs[xs.length - 1] - x0;
+  const X = v => xw ? 22 + (v - x0) / xw * 256 : 150, Y = v => 24 + (hi - v) / sp * 90;
+  const pts = logs.map((l, i) => [X(xs[i]), Y(ys[i])]), last = pts.length - 1;
+  const tx = (x, y, v, a) => '<text x="' + x + '" y="' + y + '" text-anchor="' + (a || 'middle') + '">' + v + '</text>';
+  return '<svg class="wch" viewBox="0 0 300 154"><line x1="10" x2="290" y1="' + Y(target) + '" y2="' + Y(target) + '"/>' +
+    tx(290, Y(target) > 100 ? Y(target) - 5 : Y(target) + 13, 'Đích ' + kgf(target), 'end') +
+    '<polyline points="' + pts.map(q => q.join(',')).join(' ') + '"/>' + pts.map((q, i) => '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + (i === last ? 5 : 3) + '"/>').join('') +
+    (last ? tx(pts[0][0], pts[0][1] - 9, kgf(ys[0])) + tx(pts[0][0], 148, dm2(parse(logs[0].day))) : '') +
+    tx(pts[last][0], pts[last][1] - 10, kgf(ys[last])) + tx(pts[last][0], 148, dm2(parse(logs[last].day))) + '</svg>';
+}
+function vWeightHistory() {
+  const t = S.target, w = weightInfo(t), logs = S.wlog, ch = w.n - w.a;
+  const days = logs.length > 1 ? Math.round((parse(logs[logs.length - 1].day) - parse(logs[0].day)) / 864e5) : 0;
+  const stat = (l, v) => '<div><span>' + l + '</span><b>' + v + '</b></div>';
+  const rows = logs.map((l, i) => {
+    const d = i ? Math.round((Number(l.kg) - Number(logs[i - 1].kg)) * 10) / 10 : 0;
+    return '<div class="wl"><span>' + dm2(parse(l.day)) + '</span><span>' + kgf(l.kg) + ' kg' + (i ? ' <em>' + (d > 0 ? '+' : d < 0 ? '−' : '') + kgf(Math.abs(d)) + '</em>' : '') + '</span></div>';
+  }).reverse().join('');
+  $app.innerHTML = shell('<div class="bk" id="wback"><b>&lsaquo;</b>Quay lại</div><div class="wt" style="margin:10px 0">Lịch sử cân nặng</div>' +
+    '<div class="wst">' + stat(ch > 0 ? 'Đã tăng' : 'Đã giảm', kgf(Math.abs(ch)) + ' kg') + stat('Còn lại', kgf(w.left) + ' kg') + stat('Theo dõi', days < 14 ? days + ' ngày' : Math.round(days / 7) + ' tuần') + '</div>' +
+    (logs.length ? weightChart(logs, w.b) + rows : '<div class="empty"><div>Chưa có lần cân nào</div><div class="m">Bấm Cập nhật để lưu lần đầu</div></div>'), 'goal');
+  document.getElementById('wback').onclick = () => { S.view = 'goal'; vGoalView(); };
+  bindTabs();
 }
 
 /* ---------- Mục tiêu (khách) / Theo dõi (PT) ---------- */
@@ -1330,25 +1503,24 @@ function vGoalView() {
   }
   const diff = (a, gl) => { if (!gl) return '–'; const p = Math.round((a - gl) / gl * 100); return p === 0 ? 'đúng' : (p < 0 ? 'thiếu ' : 'dư ') + Math.abs(p) + '%'; };
   const row = (l, a, gl) => '<div class="tr"><span>' + l + '</span><span>' + fmt(a / recN) + '</span><span>' + (gl ? fmt(gl) : '–') + '</span><span class="m">' + diff(a / recN, Number(gl) || 0) + '</span></div>';
-  const cell = (l, v, u) => '<div><span>' + l + '</span><b>' + (v ? fmt(v) : '–') + '</b>' + (u ? '<em>' + u + '</em>' : '') + '</div>';
-  const head = pt ? ptHead('track') : brandH() + '<div class="k">Mục tiêu của</div>';
-  $app.innerHTML = shell(head +
-    (pt ? '' : '<div style="font-size:24px;margin:6px 0 2px">' + nm(t) + '</div>') + (t.goal_text ? '<div class="m">' + esc(t.goal_text) + '</div>' : '') +
-    '<div class="st2">Mỗi ngày ăn</div>' +
-    '<div class="bigc"><div class="cl" style="margin-top:0">' + cell('Kcal', t.kcal_goal, '') + cell('P', t.p_goal, 'g') + cell('C', t.c_goal, 'g') + cell('F', t.f_goal, 'g') + '</div></div>' +
-    '<div><span class="lk" id="pcfb" style="font-size:12px">P, C, F là gì</span></div>' +
+  const head = pt ? ptHead('track') : brandH() + '<div class="gname">' + nm(t) + '</div>';
+  const gcard = (title, body) => '<div class="gc"><div class="gh"><span>' + title + '</span></div><div class="gb2">' + body + '</div></div>';
+  const v = x => x ? fmt(x) : '–';
+  const note = '<div class="cp">Ngày đúng là ngày ăn gần mục tiêu (hơn kém không quá 10%) và đủ đạm. Không tính hôm nay.' + (un ? ' ' + un + ' bữa PT chưa kiểm lại, tạm tính theo số khách tự nhập.' : '') + '</div>';
+  $app.innerHTML = shell(head + (t.goal_text ? '<div class="m">' + esc(t.goal_text) + '</div>' : '') +
+    weightCard(t) +
+    '<div class="gtar"><span>Mỗi ngày ăn</span><b>' + v(t.kcal_goal) + '<small>kcal</small></b><div><span>P ' + v(t.p_goal) + 'g</span><span>C ' + v(t.c_goal) + 'g</span><span>F ' + v(t.f_goal) + 'g</span></div></div>' +
+    '<div style="margin-top:8px"><span class="lk" id="pcfb" style="font-size:12px">P, C, F là gì</span></div>' +
     '<div id="pcf" class="cp" style="display:none;margin-top:8px"><b style="font-weight:500;color:#1C1B19">P</b> Protein: xây dựng và phục hồi cơ bắp<br><b style="font-weight:500;color:#1C1B19">C</b> Carbs: cung cấp năng lượng tập luyện<br><b style="font-weight:500;color:#1C1B19">F</b> Fat: hỗ trợ hormone và chức năng cơ thể</div>' +
-    '<div class="st2">Note</div>' +
-    (t.why_note ? '<div style="line-height:1.5;white-space:pre-wrap">' + esc(t.why_note) + '</div>' : '<div class="m">PT chưa ghi note.</div>') +
-    '<div class="st2">' + nm(t) + ' theo đúng không</div>' +
-    (recN ? '<div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:36px;letter-spacing:-.02em;line-height:1">' + okN + '/' + recN + '</span><span style="line-height:1.35">ngày đã ghi là ăn đúng mục tiêu</span></div>'
-      : '<div style="line-height:1.4">Chưa có ngày nào để tính</div><div class="m" style="margin-top:2px">Ghi bữa ăn và macro, 7 ngày gần nhất sẽ hiện ở đây</div>') +
-    '<div class="dy7" style="margin-top:14px">' + lab + dots + '</div>' +
-    '<div class="lg"><span><i class="dt on"></i> đúng</span><span><i class="dt off"></i> lệch</span><span>– chưa ghi</span></div>' +
-    (recN ? '<div style="margin-top:20px">Trung bình mỗi ngày</div><div class="m" style="margin-bottom:8px">Tính trên ' + recN + ' ngày đã ghi</div>' +
+    gcard('Note của PT', t.why_note ? '<div style="line-height:1.5;white-space:pre-wrap">' + esc(t.why_note) + '</div>' : '<div class="m">PT chưa ghi note.</div>') +
+    gcard('Theo đúng không', (recN ? '<div><span style="font-size:28px">' + okN + '/' + recN + '</span> <span style="font-size:13px">ngày đúng mục tiêu</span></div>'
+      : '<div>Chưa có ngày nào để tính</div><div class="m">Ghi bữa ăn và macro, 7 ngày gần nhất sẽ hiện ở đây</div>') +
+      '<div class="dy7" style="margin:10px 0">' + lab + dots + '</div><div class="lg" style="margin-bottom:8px"><span><i class="dt on"></i> đúng</span><span><i class="dt off"></i> lệch</span><span>– chưa ghi</span></div>' + note) +
+    (recN ? '<div class="gc" id="avgc"><button type="button" class="gfold" id="avgb" aria-expanded="false"><span>Trung bình mỗi ngày</span><i></i></button><div class="gavg"><div class="m" style="margin-bottom:8px">Tính trên ' + recN + ' ngày đã ghi</div>' +
       '<div class="tr h"><span></span><span>Thực ăn</span><span>Mục tiêu</span><span>Lệch</span></div>' +
-      row('Kcal', sum.k, t.kcal_goal) + row('P', sum.p, t.p_goal) + row('C', sum.c, t.c_goal) + row('F', sum.f, t.f_goal) : '') +
-    '<div class="cp" style="margin-top:10px">Ngày đúng là ngày ăn gần mục tiêu (hơn kém không quá 10%) và đủ đạm. Không tính hôm nay.' + (un ? ' ' + un + ' bữa PT chưa kiểm lại, tạm tính theo số khách tự nhập.' : '') + '</div>', 'goal');
+      row('Kcal', sum.k, t.kcal_goal) + row('P', sum.p, t.p_goal) + row('C', sum.c, t.c_goal) + row('F', sum.f, t.f_goal) + '</div></div>' : ''), 'goal');
+  const wu = document.getElementById('wup'); if (wu) wu.onclick = openWeight;
+  const ab = document.getElementById('avgb'); if (ab) ab.onclick = () => ab.setAttribute('aria-expanded', document.getElementById('avgc').classList.toggle('open'));
   const pb = document.getElementById('pcfb'), pc = document.getElementById('pcf');
   pb.onclick = () => { const o = pc.style.display === 'block'; pc.style.display = o ? 'none' : 'block'; pb.textContent = o ? 'P, C, F là gì' : 'Thu gọn'; };
   if (pt) bindPtHead(); else bindTabs();
@@ -1374,26 +1546,34 @@ function vMenu() {
   const tot = { p: 0, c: 0, f: 0 };
   its.forEach(i => { tot.p += Number(i.p) || 0; tot.c += Number(i.c) || 0; tot.f += Number(i.f) || 0; });
   const strip = MD.map((l, i) => '<span data-d="' + i + '" class="' + (i === dow ? 'on' : '') + '">' + l + '</span>').join('');
+  const pcf = (p, c, f, big) => {
+    const k = [p * 4, c * 4, f * 9], sum = k[0] + k[1] + k[2];
+    const a = sum ? Math.round(k[0] * 100 / sum) : 0, b = sum ? Math.round(k[1] * 100 / sum) : 0;
+    const pct = [a, b, sum ? 100 - a - b : 0], col = big ? ['#fff', '#F0DDD2', '#DDA591'] : RING_COLS;
+    return '<div class="mbar">' + k.map((v, j) => '<div style="flex:' + v + ' 1 0;background:' + col[j] + '"></div>').join('') + '</div><div class="mleg">' +
+      [['P', p], ['C', c], ['F', f]].map((x, j) => '<div><u style="background:' + col[j] + '"></u>' + x[0] + ' <b>' + fmt(x[1]) + 'g</b><em>' + pct[j] + (big ? '%' : '% calo') + '</em></div>').join('') + '</div>';
+  };
+  const food = line => line.split(/\s+hoặc\s+/i).map((part, j) => {
+    const m = part.match(/^(\d+(?:[.,]\d+)?\s*(?:kg|g|ml|l)?)\s+(.+)$/i);
+    return '<div class="mf"><span>' + (j ? 'hoặc ' : '') + esc(m ? m[2] : part) + '</span>' + (m ? '<b>' + esc(m[1]) + '</b>' : '') + '</div>';
+  }).join('');
   const rows = its.map(i => {
     const p = Number(i.p) || 0, c = Number(i.c) || 0, f = Number(i.f) || 0;
     const foods = (i.foods || '').split(/\n|,\s+/).map(x => x.trim()).filter(Boolean);
-    return '<div class="mb" data-id="' + i.id + '"' + (pt ? ' style="cursor:pointer"' : '') + '><div class="l"><div class="t">' + esc(i.name) + (pt && i.dow == null ? ' <span style="text-transform:none;letter-spacing:0">&middot; mọi ngày</span>' : '') + '</div>' +
-      foods.map(x => '<div class="f">' + esc(x) + '</div>').join('') + '</div>' +
-      '<div class="r"><div class="kc">' + fmt(kc(p, c, f)) + '<small>kcal</small></div><div class="mm"><i>P</i><span>' + fmt(p) + 'g</span><i>C</i><span>' + fmt(c) + 'g</span><i>F</i><span>' + fmt(f) + 'g</span></div></div></div>';
+    return '<div class="mb mcard" data-id="' + i.id + '"' + (pt ? ' style="cursor:pointer"' : '') + '><div class="mhd"><span>' + esc(i.name) + (pt && i.dow == null ? ' &middot; mọi ngày' : '') + '</span>' +
+      '<b>' + fmt(kc(p, c, f)) + '<small>kcal</small></b></div><div class="mbd">' + foods.map(food).join('') + '<button type="button" class="mtg" aria-expanded="false"><span>P ' + fmt(p) + 'g</span><span>C ' + fmt(c) + 'g</span><span>F ' + fmt(f) + 'g</span><i></i></button>' +
+      '<div class="mfull">' + pcf(p, c, f, false) + '</div></div></div>';
   }).join('');
-  const sum = tot.p * 4 + tot.c * 4 + tot.f * 9;
-  const pp = sum ? Math.round(tot.p * 400 / sum) : 0, pc = sum ? Math.round(tot.c * 400 / sum) : 0, pf = sum ? 100 - pp - pc : 0;
-  const summary = '<div class="pbar"><div style="flex:' + pp + ';background:' + RING_COLS[0] + '"></div><div style="flex:' + pc + ';background:' + RING_COLS[1] + '"></div><div style="flex:' + pf + ';background:' + RING_COLS[2] + '"></div></div>' +
-    '<div class="ppc"><span><u style="background:' + RING_COLS[0] + '"></u>P ' + pp + '%<br><b>' + fmt(tot.p) + 'g</b></span><span><u style="background:' + RING_COLS[1] + '"></u>C ' + pc + '%<br><b>' + fmt(tot.c) + 'g</b></span><span><u style="background:' + RING_COLS[2] + '"></u>F ' + pf + '%<br><b>' + fmt(tot.f) + 'g</b></span></div>' +
-    '<div class="ttl"><span>Tổng calo</span><b>' + fmt(kc(tot.p, tot.c, tot.f)) + '<small>kcal</small></b></div>';
+  const summary = '<div class="mtot"><div class="mhd"><span>Tổng ngày</span><b>' + fmt(kc(tot.p, tot.c, tot.f)) + '<small>kcal</small></b></div>' + pcf(tot.p, tot.c, tot.f, true) + '</div>';
   const head = pt ? ptHead('menu')
-    : brandH() + '<div class="k">Gợi ý thực đơn cho</div><div style="font-size:24px;margin:6px 0 2px">' + nm(t) + '</div><div class="m">Chỉ để tham khảo, ăn linh hoạt theo mục tiêu ngày</div>';
+    : brandH() + '<div style="font-size:20px;font-weight:500;margin-top:4px">' + nm(t) + '</div><div class="m">Gợi ý, ăn linh hoạt theo mục tiêu ngày</div>';
   $app.innerHTML = shell(head +
     '<div class="d" style="margin-top:14px">' + strip + '</div>' +
     (its.length ? rows + summary : '<div class="empty"><div>Chưa có gợi ý</div><div class="m">' + (pt ? 'Bấm Thêm vào thực đơn bên dưới' : 'PT chưa lên thực đơn cho ngày này') + '</div></div>') +
     (pt ? '<div style="height:60px"></div>' : ''), 'menu') +
     (pt ? '<div class="bar"><div><button class="bt" id="addm">Thêm vào thực đơn</button></div></div>' : '');
   $app.querySelectorAll('.d span').forEach(el => el.onclick = () => { S.mdow = Number(el.dataset.d); vMenu(); });
+  $app.querySelectorAll('.mtg').forEach(b => b.onclick = e => { e.stopPropagation(); b.setAttribute('aria-expanded', b.closest('.mcard').classList.toggle('open')); });
   if (pt) {
     bindPtHead();
     document.getElementById('addm').onclick = () => openMenuForm(null);
