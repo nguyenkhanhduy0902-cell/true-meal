@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F6F3EE">
+<meta name="theme-color" content="#F8F0E9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="True Meal">
 <title>True Meal</title>
@@ -12,11 +12,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:#F6F3EE;color:#1C1B19;font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:#F8F0E9;color:#1C1B19;font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased}
 .wrap{max-width:480px;margin:0 auto;padding:20px 20px 130px;min-height:100vh}
 .top{display:flex;justify-content:space-between;align-items:center}
 .k{font-size:11px;letter-spacing:.12em;color:#8A857A;text-transform:uppercase}
@@ -28,14 +28,14 @@ html,body{margin:0;background:#F6F3EE;color:#1C1B19;font-family:Inter,-apple-sys
 .d{display:flex;justify-content:space-between;margin:14px 0 4px;font-size:12px;color:#8A857A}
 .d span{padding:6px 4px;cursor:pointer;border-bottom:1px solid transparent}
 .d span.on{color:#1C1B19;border-bottom-color:#1C1B19}
-.cl{display:grid;grid-template-columns:repeat(4,1fr);border-top:.5px solid #DDD8CE;border-bottom:.5px solid #DDD8CE;margin:12px 0 6px}
+.cl{display:grid;grid-template-columns:repeat(4,1fr);border-top:.5px solid #E4D8CD;border-bottom:.5px solid #E4D8CD;margin:12px 0 6px}
 .cl div{padding:10px 0;min-width:0}
-.cl div+div{padding-left:10px;border-left:.5px solid #DDD8CE}
+.cl div+div{padding-left:10px;border-left:.5px solid #E4D8CD}
 .cl span{display:block;font-size:11px;color:#8A857A}
 .cl b{display:block;font-weight:400;font-size:21px;letter-spacing:-.01em;margin-top:1px}
 .cl em{font-style:normal;font-size:11px;color:#8A857A;white-space:nowrap}
 .cl.z b{color:#B9B3A6}
-.rw{display:flex;gap:12px;padding:12px 0;border-bottom:.5px solid #DDD8CE;cursor:pointer}
+.rw{display:flex;gap:12px;padding:12px 0;border-bottom:.5px solid #E4D8CD;cursor:pointer}
 .rw .n{font-size:15px}
 .rw .nt{font-size:12px;color:#4A4741;margin-top:3px;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .rw .pm{font-size:12px;color:#8A857A;margin-top:4px}
@@ -45,12 +45,12 @@ html,body{margin:0;background:#F6F3EE;color:#1C1B19;font-family:Inter,-apple-sys
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .empty{padding:64px 0 56px;text-align:center}
 .empty div:first-child{font-size:18px;margin-bottom:6px}
-.bar{position:fixed;left:0;right:0;bottom:0;background:#F6F3EE;border-top:.5px solid #DDD8CE;padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#F8F0E9;border-top:.5px solid #E4D8CD;padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
 .bar>div{max-width:480px;margin:0 auto}
-.bt{display:block;width:100%;text-align:center;padding:14px;background:#1C1B19;color:#F6F3EE;font:inherit;font-size:13px;letter-spacing:.08em;text-transform:uppercase;border:0;border-radius:0;cursor:pointer}
+.bt{display:block;width:100%;text-align:center;padding:14px;background:#1C1B19;color:#F8F0E9;font:inherit;font-size:13px;letter-spacing:.08em;text-transform:uppercase;border:0;border-radius:0;cursor:pointer}
 .bt.ghost{background:transparent;color:#1C1B19;border:.5px solid #1C1B19}
 .bt[disabled]{opacity:.5}
-.in{width:100%;border:0;border-bottom:.5px solid #DDD8CE;background:transparent;padding:8px 0 10px;font:inherit;font-size:15px;color:inherit;border-radius:0;outline:none;resize:none}
+.in{width:100%;border:0;border-bottom:.5px solid #E4D8CD;background:transparent;padding:8px 0 10px;font:inherit;font-size:15px;color:inherit;border-radius:0;outline:none;resize:none}
 .in:focus{border-bottom-color:#1C1B19}
 textarea.in{font-size:14px;color:#4A4741;line-height:1.45}
 .chips{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:13px;color:#8A857A}
@@ -69,10 +69,10 @@ textarea.in{font-size:14px;color:#4A4741;line-height:1.45}
 .sec{font-size:11px;letter-spacing:.12em;color:#8A857A;text-transform:uppercase;margin:22px 0 2px}
 .err{color:#B4553A;font-size:13px;min-height:18px;margin-top:12px}
 .ov{position:fixed;inset:0;background:rgba(28,27,25,.35);z-index:10}
-.sh{position:fixed;left:0;right:0;bottom:0;background:#F6F3EE;z-index:11;padding:8px 20px calc(16px + env(safe-area-inset-bottom))}
+.sh{position:fixed;left:0;right:0;bottom:0;background:#F8F0E9;z-index:11;padding:8px 20px calc(16px + env(safe-area-inset-bottom))}
 .sh>div{max-width:480px;margin:0 auto}
-.sh .o{padding:16px 0;border-bottom:.5px solid #DDD8CE;font-size:16px;cursor:pointer}
-.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1C1B19;color:#F6F3EE;padding:10px 16px;font-size:13px;z-index:20;max-width:90%}
+.sh .o{padding:16px 0;border-bottom:.5px solid #E4D8CD;font-size:16px;cursor:pointer}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1C1B19;color:#F8F0E9;padding:10px 16px;font-size:13px;z-index:20;max-width:90%}
 .foot{display:flex;justify-content:space-between;margin-top:26px}
 .frm .in{border-bottom:1px solid #B9B3A6;font-size:16px;color:#1C1B19}
 .frm .in:focus{border-bottom-color:#1C1B19}
@@ -87,7 +87,7 @@ textarea.in{font-size:14px;color:#4A4741;line-height:1.45}
 .ml{display:block;font-size:12px;font-weight:500;color:#1C1B19;white-space:nowrap}
 .bk{display:flex;align-items:center;gap:4px;font-size:14px;color:#1C1B19;cursor:pointer;padding:8px 12px 8px 0;margin-left:-2px;user-select:none}
 .bk b{font-weight:300;font-size:24px;line-height:1;margin-top:-2px}
-.intro{position:fixed;inset:0;background:#F6F3EE;z-index:50;cursor:pointer}
+.intro{position:fixed;inset:0;background:#F8F0E9;z-index:50;cursor:pointer}
 .in-st{position:absolute;left:50%;top:0;bottom:0;width:min(100vw,480px);transform:translateX(-50%)}
 .in-rg{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px}
 .in-st .tx{position:absolute;top:50%;font-weight:300;font-size:14px;letter-spacing:.3em;color:#1C1B19;white-space:nowrap;text-transform:uppercase;transform:translateY(-50%)}
@@ -112,11 +112,11 @@ textarea.in{font-size:14px;color:#4A4741;line-height:1.45}
 #tb.on{display:block}
 #tb .in2{position:relative;max-width:480px;height:80px;margin:0 auto}
 #tb svg.bg{position:absolute;left:0;top:0;width:100%;height:80px;pointer-events:none}
-#tb .sf{height:env(safe-area-inset-bottom);background:#F6F3EE}
+#tb .sf{height:env(safe-area-inset-bottom);background:#F8F0E9}
 #tb .tbb{position:absolute;top:24px;height:56px;width:25%;display:flex;align-items:center;justify-content:center;color:#8A857A;cursor:pointer;background:none;border:0;padding:0;margin:0;border-radius:0;font:inherit;transition:opacity .2s}
 #tb .tbb svg{width:22px;height:22px;display:block;margin-top:2px}
 #tb .tbb.on{opacity:0;pointer-events:none;transition:none}
-#tb .cc{position:absolute;top:6px;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#1C1B19;color:#F6F3EE;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#tb .cc{position:absolute;top:6px;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#1C1B19;color:#F8F0E9;display:flex;align-items:center;justify-content:center;pointer-events:none}
 #tb .cc svg{width:20px;height:20px;display:block}
 #tb .lb{position:absolute;top:58px;text-align:center;font-size:11px;letter-spacing:.02em;color:#1C1B19;pointer-events:none}
 .st2{font-size:11px;letter-spacing:.12em;text-transform:uppercase;border-top:.5px solid #1C1B19;padding-top:9px;margin:26px 0 10px}
@@ -126,18 +126,18 @@ textarea.in{font-size:14px;color:#4A4741;line-height:1.45}
 .dt.on{background:#B4553A}
 .dt.off{border:1px solid #B4553A}
 .dy7 .dt{display:block;margin:0 auto}
-.tr{display:grid;grid-template-columns:44px 1fr 1fr 1.3fr;padding:9px 0;border-bottom:.5px solid #DDD8CE;font-size:14px;align-items:baseline}
+.tr{display:grid;grid-template-columns:44px 1fr 1fr 1.3fr;padding:9px 0;border-bottom:.5px solid #E4D8CD;font-size:14px;align-items:baseline}
 .tr.h{font-size:11px;color:#8A857A;padding-top:0}
 .cp{font-size:11px;color:#8A857A;line-height:1.5}
 .lg{display:flex;gap:14px;font-size:11px;color:#8A857A;margin-top:10px;align-items:center}
-.ln2{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:.5px solid #DDD8CE;font-size:15px;cursor:pointer}
+.ln2{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:.5px solid #E4D8CD;font-size:15px;cursor:pointer}
 .ln2 span:last-child{color:#8A857A;font-size:13px;text-align:right}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;row-gap:6px;font-size:13px}
 .cal .h{font-size:11px;color:#8A857A;padding-bottom:4px}
 .cal .c{height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1}
 .cal .c[data-s]{cursor:pointer}
-.mr{padding:12px 0;border-bottom:.5px solid #DDD8CE}
-.mb{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:.5px solid #DDD8CE}
+.mr{padding:12px 0;border-bottom:.5px solid #E4D8CD}
+.mb{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:.5px solid #E4D8CD}
 .mb .l{min-width:0}
 .mb .t{font-size:11px;letter-spacing:.12em;color:#8A857A;text-transform:uppercase;margin-bottom:6px}
 .mb .f{font-size:14px;line-height:1.5}
@@ -158,18 +158,18 @@ textarea.in{font-size:14px;color:#4A4741;line-height:1.45}
 .ttl b{font-weight:400;font-size:28px;letter-spacing:-.01em}
 .ttl small{font-size:12px;color:#8A857A;margin-left:4px;letter-spacing:0}
 .nt2{font-size:12px;color:#4A4741;margin-top:3px;line-height:1.4;white-space:pre-wrap}
-.it{display:grid;grid-template-columns:1fr 66px 44px 18px;gap:8px;align-items:center;padding:9px 0;border-bottom:.5px solid #DDD8CE;font-size:14px}
+.it{display:grid;grid-template-columns:1fr 66px 44px 18px;gap:8px;align-items:center;padding:9px 0;border-bottom:.5px solid #E4D8CD;font-size:14px}
 .gb{width:100%;border:0;border-bottom:1px solid #B9B3A6;background:transparent;font:inherit;font-size:14px;color:inherit;text-align:right;padding:2px 0 3px;outline:none;border-radius:0;-moz-appearance:textfield}
 .gb::-webkit-outer-spin-button,.gb::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .x2{cursor:pointer;padding-left:4px}
-.rs{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:.5px solid #DDD8CE;cursor:pointer}
+.rs{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:.5px solid #E4D8CD;cursor:pointer}
 .ad{color:#B4553A;font-size:22px;line-height:1;padding-left:10px}
-.em0{padding:20px 0 16px;text-align:center;border-bottom:.5px solid #DDD8CE}
-.vl{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:.5px solid #DDD8CE;cursor:pointer}
-.sel{background:#1C1B19;color:#F6F3EE}
-.stp{padding:10px 0;border-bottom:.5px solid #DDD8CE;font-size:14px;line-height:1.45}
-.frm .chips span.sel{background:#1C1B19;color:#F6F3EE}
-.ptt{display:flex;gap:22px;border-bottom:.5px solid #DDD8CE;margin:2px 0 8px}
+.em0{padding:20px 0 16px;text-align:center;border-bottom:.5px solid #E4D8CD}
+.vl{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:.5px solid #E4D8CD;cursor:pointer}
+.sel{background:#1C1B19;color:#F8F0E9}
+.stp{padding:10px 0;border-bottom:.5px solid #E4D8CD;font-size:14px;line-height:1.45}
+.frm .chips span.sel{background:#1C1B19;color:#F8F0E9}
+.ptt{display:flex;gap:22px;border-bottom:.5px solid #E4D8CD;margin:2px 0 8px}
 .ptt span{padding:8px 0;font-size:13px;color:#8A857A;cursor:pointer;border-bottom:1.5px solid transparent;margin-bottom:-1px}
 .ptt span.on{color:#1C1B19;border-bottom-color:#1C1B19}
 .nmh{display:flex;align-items:baseline;gap:14px;font-size:24px;margin:6px 0 8px}
@@ -186,19 +186,19 @@ body.desk .bar>div{max-width:640px}
 body.desk .brand.h{display:none}
 body.desk .wrap.tbp{padding-bottom:60px}
 body.desk .sh{left:50%;right:auto;bottom:auto;top:40%;width:420px;transform:translateX(-50%)}
-body.desk #rail{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:var(--rail);padding:22px 14px;border-right:.5px solid #DDD8CE;background:#F6F3EE;z-index:9}
+body.desk #rail{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:var(--rail);padding:22px 14px;border-right:.5px solid #E4D8CD;background:#F8F0E9;z-index:9}
 body.desk.drawer #drw{display:block}
 #drw .ov{left:var(--rail);z-index:8}
-#drw .pn{position:fixed;left:var(--rail);top:0;bottom:0;width:320px;padding:28px 24px;overflow:auto;background:#F6F3EE;border-right:1px solid #B9B3A6;z-index:9}
+#drw .pn{position:fixed;left:var(--rail);top:0;bottom:0;width:320px;padding:28px 24px;overflow:auto;background:#F8F0E9;border-right:1px solid #B9B3A6;z-index:9}
 .dk{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,9fr);height:100vh}
 .pa,.pb{overflow:auto;padding:28px 36px 60px}
-.pa{border-right:.5px solid #DDD8CE}
+.pa{border-right:.5px solid #E4D8CD}
 .pb .big{max-height:52vh;object-fit:contain}
 .dk.cli{grid-template-columns:minmax(0,9fr) minmax(0,11fr)}
 .dk.cli .pb{padding-left:48px;padding-right:48px}
 .dk.cli .pb>div{max-width:600px}
-.big4{display:grid;grid-template-columns:1fr 1fr;margin-top:14px;border-top:.5px solid #DDD8CE}
-.big4>div{padding:18px 0;border-bottom:.5px solid #DDD8CE}
+.big4{display:grid;grid-template-columns:1fr 1fr;margin-top:14px;border-top:.5px solid #E4D8CD}
+.big4>div{padding:18px 0;border-bottom:.5px solid #E4D8CD}
 .big4 span,.big4 em{display:block;font-size:12px;color:#8A857A;font-style:normal}
 .big4 b{display:block;font-weight:300;font-size:40px}
 .big4.z b{color:#B9B3A6}
@@ -209,11 +209,70 @@ body.desk.drawer #drw{display:block}
 .rl svg{width:22px;height:22px;flex:none}
 .rl span{color:#1C1B19;display:none}
 body.wide .rl span{display:inline}
-.rl.on{background:#1C1B19;color:#F6F3EE}
-.rl.on span{color:#F6F3EE}
+.rl.on{background:#1C1B19;color:#F8F0E9}
+.rl.on span{color:#F8F0E9}
 .rl.dot:after{content:"";position:absolute;left:32px;top:8px;width:7px;height:7px;border-radius:50%;background:#B4553A}
 .rl.tg{margin-top:auto;color:#1C1B19}
-.row-on{background:#ECE7DD;margin:0 -12px;padding-left:12px;padding-right:12px}
+.row-on{background:#EFE3DA;margin:0 -12px;padding-left:12px;padding-right:12px}
+.wrap.mf2{padding-bottom:240px}
+.stp2{display:flex;gap:14px;margin-top:22px}
+.stp2 .dot{width:28px;height:28px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;background:#1C1B19;color:#fff}
+.stp2.on .dot{background:#A84A30}
+.stp2 .bd{flex:1;min-width:0}
+.stp2 .hd{font-size:17px;font-weight:600;line-height:28px;margin-bottom:8px}
+.mchips{display:flex;gap:5px}
+.mchips button{flex:1;min-width:0;height:44px;padding:0;border-radius:22px;border:1px solid #E4D8CD;background:transparent;font:inherit;font-size:13px;color:#1C1B19;cursor:pointer}
+.mchips button.on{background:#1C1B19;border-color:#1C1B19;color:#F8F0E9}
+.box,.find,.opt{width:100%;min-width:0;box-sizing:border-box;font:inherit;color:#1C1B19;background:#fff;border:1px solid #E4D8CD;border-radius:12px;outline:none}
+.box{height:52px;padding:0 14px;font-size:17px}
+.box:focus{border-color:#1C1B19}
+.box[type=number],.find[type=number]{-moz-appearance:textfield}
+.box::-webkit-outer-spin-button,.box::-webkit-inner-spin-button,.find::-webkit-outer-spin-button,.find::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.find{height:56px;padding:0 16px;font-size:16px;border:2px solid #A84A30}
+.find.gram{height:84px;font-size:44px;font-weight:600}
+.opt{height:48px;font-size:14px;text-align:center;cursor:pointer;-webkit-appearance:none;appearance:none}
+.two{display:flex;gap:8px}
+.two>*{flex:1}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.itm{padding:12px 0;border-bottom:1px solid #E4D8CD}
+.itm .r{display:flex;align-items:center;gap:8px}
+.itm .n{flex:1;min-width:0;font-size:16px;overflow-wrap:anywhere}
+.itm b,.res b{font-weight:600}
+.gm{width:76px;height:44px;flex:none;box-sizing:border-box;text-align:center;font:inherit;font-size:17px;font-weight:600;color:#1C1B19;background:#fff;border:1px solid #E4D8CD;border-radius:8px;outline:none;-moz-appearance:textfield}
+.gm:focus{border-color:#1C1B19}
+.gm::-webkit-outer-spin-button,.gm::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.rm{width:28px;height:44px;flex:none;border:0;background:none;font-size:20px;color:#77726A;cursor:pointer;padding:0}
+.ml3{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#625D54;margin-top:6px}
+.ml3 span{white-space:nowrap}
+.ml3 u{display:inline-block;width:8px;height:8px;margin-right:5px;text-decoration:none}
+.ml3 b{font-weight:600;color:#1C1B19}
+.res{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #E4D8CD;cursor:pointer;font-size:16px}
+.res .n{flex:1;min-width:0}
+.pl{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:#1C1B19;color:#F8F0E9;font-size:22px;cursor:pointer}
+.tag{font-size:11px;font-weight:600;color:#A84A30;background:#fff;border:1px solid #EBC6B6;border-radius:8px;padding:1px 7px;margin-left:8px;white-space:nowrap}
+.none{text-align:center;padding:18px 0 4px;font-size:15px}
+.none .bt2{margin-top:12px}
+.bt2{display:block;width:100%;height:54px;border:0;border-radius:28px;background:#1C1B19;color:#F8F0E9;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.bt2.ac2{background:#A84A30;color:#fff;height:48px}
+.bt2.pale{background:transparent;color:#625D54;font-weight:400;margin-top:4px}
+.bt2[disabled]{opacity:.5}
+.bar.tot{background:#fff}
+.th{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.th span{font-size:14px;color:#625D54}
+.th b{font-size:28px;font-weight:600}
+.tc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.tc div{border-top:4px solid;padding-top:6px}
+.tc span{display:block;font-size:13px;font-weight:600}
+.tc b{display:block;font-size:24px;font-weight:600}
+.tc b.z{color:#77726A}
+.sh.ask{background:#fff;border-radius:24px 24px 0 0;padding-top:22px}
+.ask .q{font-size:22px;font-weight:600;margin-bottom:6px}
+.own{background:#fff;border-radius:16px;padding:16px;margin-top:12px}
+.own>b{font-size:17px;font-weight:600}
+.acts{display:flex;gap:8px;margin-top:14px}
+.acts button{flex:1;height:44px;border-radius:22px;border:1px solid #1C1B19;background:transparent;font:inherit;font-size:13px;color:#1C1B19;cursor:pointer}
+.acts button.on{background:#1C1B19;color:#F8F0E9}
+.acts button+button{flex:2}
 </style>
 </head>
 <body>
@@ -323,7 +382,7 @@ async function enter(user) {
   S.me = r.data; S.day = ds(new Date());
   if (S.me.role === 'pt') await openPtList(); else await openHome(S.me);
 }
-async function logout() { await sb.auth.signOut(); S.cid = null; S.clients = []; S.me = null; S.ok = null; vLogin(); }
+async function logout() { await sb.auth.signOut(); S.cid = null; S.clients = []; S.me = null; S.ok = null; S.foods = null; S.form = null; vLogin(); }
 
 /* ---------- tiện ích chung ---------- */
 const NORM = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
@@ -362,7 +421,7 @@ TBI.pset = TBI.set;
 const TB = (() => {
   const el = document.getElementById('tb');
   let keys = TBN;
-  const html = () => '<div class="in2"><svg class="bg" aria-hidden="true"><path id="tbf" fill="#F6F3EE"/><path id="tbs" fill="none" stroke="#DDD8CE" stroke-width=".75"/></svg>' +
+  const html = () => '<div class="in2"><svg class="bg" aria-hidden="true"><path id="tbf" fill="#F8F0E9"/><path id="tbs" fill="none" stroke="#E4D8CD" stroke-width=".75"/></svg>' +
     keys.map((k, i) => '<button class="tbb" data-t="' + k + '" aria-label="' + TBL[k] + '" style="left:' + (i * 25) + '%">' + TBI[k] + '</button>').join('') +
     '<div class="cc" id="tbc"></div><div class="lb" id="tbl"></div></div><div class="sf"></div>';
   let box, pf, ps, cc, lb, btns;
@@ -638,141 +697,204 @@ function vHome() {
 }
 
 /* ---------- Thêm / sửa bữa (khách) ---------- */
+const MEALS = ['Sáng', 'Trưa', 'Tối', 'Phụ'];
+const MC = [['p', 'Đạm', 'P', '#A84A30'], ['c', 'Tinh bột', 'C', '#D08A6E'], ['f', 'Béo', 'F', '#EBC6B6']];
+/* một dòng món: món theo gam (p, c, f trên 100g) hoặc đoạn ghi từ bản cũ (old: p, c, f là tổng) */
+function itemMacro(it) {
+  const k = it.old ? 1 : (Number(it.g) || 0) / 100;
+  const P = Math.round((Number(it.p) || 0) * k), C = Math.round((Number(it.c) || 0) * k), F = Math.round((Number(it.f) || 0) * k);
+  return { p: P, c: C, f: F, k: kc(P, C, F) };
+}
+function sumItems(items) {
+  const s = { p: 0, c: 0, f: 0, n: 0, miss: 0 };
+  items.forEach(it => { if (it.nm) { s.miss++; return; } const x = itemMacro(it); s.p += x.p; s.c += x.c; s.f += x.f; s.n++; });
+  s.k = kc(s.p, s.c, s.f); return s;
+}
+const noteOf = items => items.map(it => it.old ? it.name : it.name + ' ' + r1(it.g) + 'g').filter(Boolean).join(', ');
+function itemsFrom(m) {
+  /* bữa lưu từ bản mới có sẵn danh sách món; bữa cũ chỉ có chữ và tổng macro */
+  if (Array.isArray(m.items) && m.items.length && noteOf(m.items) === (m.note || '')) return m.items.map(it => Object.assign({}, it));
+  const none = m.est_p == null && m.est_c == null && m.est_f == null;
+  if (!m.note && none) return [];
+  return [{ old: true, name: m.note || '', p: Number(m.est_p) || 0, c: Number(m.est_c) || 0, f: Number(m.est_f) || 0, nm: none }];
+}
 async function openForm(m) {
-  await ensureFoods();
+  S.foods = null; await ensureFoods();
   if (m) {
     S.form = {
-      id: m.id, name: m.name, time: hhmm(m.eaten_at), note: m.note || '',
-      p: m.est_p == null ? '' : m.est_p, c: m.est_c == null ? '' : m.est_c, f: m.est_f == null ? '' : m.est_f,
-      items: [], q: '', off: { p: Number(m.est_p) || 0, c: Number(m.est_c) || 0, f: Number(m.est_f) || 0 },
+      id: m.id, name: m.name, other: MEALS.indexOf(m.name) < 0, time: hhmm(m.eaten_at), items: itemsFrom(m), q: '',
       pt: m.pt_confirmed_at ? { p: m.pt_p, c: m.pt_c, f: m.pt_f, note: m.pt_note } : null,
       photos: (m.meal_photos || []).slice().sort((a, b) => a.created_at < b.created_at ? -1 : 1)
         .map(p => ({ id: p.id, path: p.path, url: urlCache[p.path] || '', caption: p.caption || '' }))
     };
   } else {
-    S.form = { id: null, name: '', time: hhmm(new Date()), note: '', p: '', c: '', f: '', items: [], q: '', off: { p: 0, c: 0, f: 0 }, pt: null, photos: [] };
+    S.form = { id: null, name: '', other: false, time: hhmm(new Date()), items: [], q: '', pt: null, photos: [] };
   }
-  S.view = 'form'; vForm();
+  S.view = 'form'; window.scrollTo(0, 0); vForm();
 }
 async function ensureFoods() {
   if (S.foods) return;
-  try { const r = await sb.from('foods').select('*').order('name'); S.foods = r.error ? [] : (r.data || []); } catch (e) { S.foods = []; }
-}
-function itemMacro(it) {
-  const k = it.g / 100, P = Math.round(it.p * k), C = Math.round(it.c * k), F = Math.round(it.f * k);
-  return { p: P, c: C, f: F, k: kc(P, C, F) };
-}
-function libSum() {
-  const s = { p: 0, c: 0, f: 0 };
-  S.form.items.forEach(it => { const x = itemMacro(it); s.p += x.p; s.c += x.c; s.f += x.f; });
-  return s;
-}
-function recompute() {
-  const f = S.form, s = libSum();
-  ['p', 'c', 'f'].forEach(k => {
-    if (!f.items.length && f.off[k] === 0) { f[k] = ''; return; }
-    f[k] = String(r1(s[k] + f.off[k]));
-  });
-}
-function pushMacro() {
-  const f = S.form;
-  document.getElementById('fP').value = f.p; document.getElementById('fC').value = f.c; document.getElementById('fF').value = f.f;
-  calcK();
+  try { const r = await sb.from('foods').select('*').order('name'); if (r.error) throw r.error; S.foods = r.data || []; }
+  catch (e) { S.foods = []; toast('Chưa tải được thư viện món'); }
 }
 function syncForm() {
-  const f = S.form; if (!f || !document.getElementById('fName')) return;
-  f.name = g('fName'); f.time = g('fTime') || f.time; f.note = g('fNote'); f.q = g('fQ');
-  f.p = g('fP'); f.c = g('fC'); f.f = g('fF');
-  document.querySelectorAll('.gb').forEach(el => { const it = f.items[Number(el.dataset.g)]; if (it) it.g = Number(el.value) || 0; });
+  const f = S.form; if (!f || !document.getElementById('mform')) return;
+  if (f.other) f.name = g('fName');
+  f.time = g('fTime') || f.time; f.q = g('fQ');
+  document.querySelectorAll('[data-g]').forEach(el => { const it = f.items[Number(el.dataset.g)]; if (it) it.g = Number(el.value) || 0; });
 }
-function calcK() {
-  const el = document.getElementById('fK'); if (!el) return;
-  const a = [g('fP'), g('fC'), g('fF')];
-  el.textContent = a.every(v => v === '') ? '' : fmt(kc(Number(a[0]) || 0, Number(a[1]) || 0, Number(a[2]) || 0));
+const mLine = x => '<div class="ml3">' + MC.map(a => '<span><u style="background:' + a[3] + '"></u>' + a[1] + ' <b>' + fmt(x[a[0]]) + 'g</b></span>').join('') + '</div>';
+const stepHtml = (n, title, body, on, done) => '<div class="stp2' + (on ? ' on' : '') + '"><div class="dot">' + (done ? '✓' : n) + '</div><div class="bd"><div class="hd">' + title + '</div>' + body + '</div></div>';
+function totHtml(s, label, id) {
+  const note = s.miss ? '<div class="m" style="margin:-4px 0 8px">' + s.miss + ' món chưa có số, chưa tính vào tổng</div>' : '';
+  return '<div class="th"><span>Tổng bữa này</span><b>' + fmt(s.k) + ' kcal</b></div><div class="tc">' +
+    MC.map(a => '<div style="border-color:' + a[3] + '"><span>' + a[2] + ' · ' + a[1] + '</span><b class="' + (s[a[0]] ? '' : 'z') + '">' + fmt(s[a[0]]) + 'g</b></div>').join('') +
+    '</div>' + note + '<button class="bt2" id="' + id + '">' + label + '</button>';
 }
-function renderItems() {
-  const f = S.form, el = document.getElementById('its'); if (!el) return;
-  el.innerHTML = f.items.map((it, i) => '<div class="it"><span>' + esc(it.name) + '</span>' +
-    '<input class="gb" data-g="' + i + '" type="number" step="any" inputmode="decimal" value="' + it.g + '" aria-label="Gam ' + esc(it.name) + '">' +
-    '<span class="m" id="ik' + i + '" style="text-align:right">' + fmt(itemMacro(it).k) + '</span><span class="m x2" data-rm2="' + i + '">&times;</span></div>').join('');
-  el.querySelectorAll('.gb').forEach(inp => inp.oninput = () => {
-    const i = Number(inp.dataset.g); f.items[i].g = Number(inp.value) || 0;
-    document.getElementById('ik' + i).textContent = fmt(itemMacro(f.items[i]).k);
-    recompute(); pushMacro();
-  });
-  el.querySelectorAll('[data-rm2]').forEach(x => x.onclick = () => {
-    syncForm(); f.items.splice(Number(x.dataset.rm2), 1); recompute(); vForm();
-  });
+const saveLabel = () => MEALS.indexOf(S.form.name) > -1 ? 'Lưu bữa ' + S.form.name.toLowerCase() : 'Lưu bữa';
+function paintTot() {
+  const el = document.getElementById('tot'); if (!el) return;
+  el.innerHTML = totHtml(sumItems(S.form.items), saveLabel(), 'save');
+  document.getElementById('save').onclick = saveMeal;
+}
+function itemHtml(it, i) {
+  const x = itemMacro(it);
+  const del = '<button class="rm" data-rm2="' + i + '" aria-label="Bỏ món">&times;</button>';
+  if (it.old) return '<div class="itm"><div class="r"><div class="n"><span class="m">Đã ghi trước đó</span><div>' + esc(it.name || 'Chỉ có macro') + '</div></div>' + del + '</div>' +
+    (it.nm ? '<div class="m" style="margin-top:4px">Chưa có số</div>' : mLine(x)) + '</div>';
+  return '<div class="itm"><div class="r"><div class="n"><b>' + esc(it.name) + '</b><div class="m" id="ik' + i + '">' + (it.nm ? 'Chưa có số, PT sẽ chốt' : fmt(x.k) + ' kcal') + '</div></div>' +
+    '<input class="gm" data-g="' + i + '" type="number" step="any" inputmode="decimal" value="' + it.g + '" aria-label="Gam ' + esc(it.name) + '"><span class="m">g</span>' + del + '</div>' +
+    (it.nm ? '' : '<div id="il' + i + '">' + mLine(x) + '</div>') + '</div>';
 }
 function renderRes() {
   const f = S.form, el = document.getElementById('res'); if (!el) return;
   const q = f.q.trim(), nq = NORM(q); let h = '';
   if (q) {
-    const ms = S.foods.filter(x => NORM(x.name).indexOf(nq) > -1).slice(0, 8);
+    const mine = x => !!x.owner_id && x.owner_id === S.me.id;
+    const ms = S.foods.filter(x => NORM(x.name).indexOf(nq) > -1).sort((a, b) => mine(b) - mine(a)).slice(0, 8);
     if (ms.length) {
-      h = ms.map(x => '<div class="rs" data-fid="' + x.id + '"><span>' + esc(x.name) + '<span class="m" style="display:block">' + fmt(kc(x.p, x.c, x.f)) + ' kcal &nbsp;P' + fmt(x.p) + ' C' + fmt(x.c) + ' F' + fmt(x.f) + ' / 100g</span></span><span class="ad">+</span></div>').join('');
+      h = ms.map(x => '<div class="res" data-fid="' + x.id + '"><div class="n"><b>' + esc(x.name) + '</b>' + (mine(x) ? '<span class="tag">Của tôi</span>' : '') +
+        '<div class="m">' + (x.has_macro === false ? 'Chưa có số, PT sẽ nhập' : '100g: ' + MC.map(a => a[1] + ' ' + fmt(x[a[0]])).join(' · ')) + '</div></div>' +
+        '<button class="pl" aria-label="Thêm ' + esc(x.name) + '">+</button></div>').join('');
     } else {
-      h = '<div class="em0"><div style="font-size:15px">' + (S.foods.length ? 'Thư viện chưa có "' + esc(q) + '"' : 'Thư viện chưa có món nào') + '</div>' +
-        '<div class="m" style="margin:3px 0 10px">' + (S.foods.length ? 'PT chưa nhập món này' : 'PT chưa nhập món nào') + '</div><span class="lk" id="hand">Ghi tay món này</span></div>';
+      h = '<div class="none"><div>Thư viện chưa có món này</div><button class="bt2 ac2" id="hand">Ghi tay món này</button></div>';
     }
-  } else if (!f.items.length) {
-    h = '<div class="em0"><div style="font-size:15px">Chưa có món nào</div><div class="m" style="margin-top:3px">Gõ tên món ở ô trên để thêm</div></div>';
   }
   el.innerHTML = h;
-  el.querySelectorAll('[data-fid]').forEach(r => r.onclick = () => addItem(S.foods.find(x => x.id === r.dataset.fid)));
+  el.querySelectorAll('[data-fid]').forEach(r => r.onclick = () => addFood(S.foods.find(x => x.id === r.dataset.fid)));
   const hb = document.getElementById('hand'); if (hb) hb.onclick = handWrite;
 }
-function addItem(x) {
+function addFood(x) {
   if (!x) return;
   syncForm(); const f = S.form;
-  f.items.push({ id: x.id, name: x.name, p: Number(x.p) || 0, c: Number(x.c) || 0, f: Number(x.f) || 0, g: 100 });
-  f.q = ''; recompute(); vForm();
-  const inp = document.querySelector('.gb[data-g="' + (f.items.length - 1) + '"]');
+  f.items.push({ name: x.name, p: Number(x.p) || 0, c: Number(x.c) || 0, f: Number(x.f) || 0, g: 100, nm: x.has_macro === false });
+  f.q = ''; vForm();
+  const inp = document.querySelector('[data-g="' + (f.items.length - 1) + '"]');
   if (inp) { inp.focus(); inp.select(); }
 }
-function handWrite() {
-  syncForm(); const f = S.form, q = f.q.trim();
-  f.note = f.note.trim() ? f.note.trim() + ', ' + q : q; f.q = '';
-  vForm(); document.getElementById('fP').focus();
-}
 function vForm() {
-  const f = S.form;
+  const f = S.form, y = window.scrollY;
+  const chips = '<div class="mchips">' + MEALS.concat('Khác').map(t => {
+    const on = t === 'Khác' ? f.other : (!f.other && f.name === t);
+    return '<button data-meal="' + t + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">' + t + '</button>';
+  }).join('') + '</div>' + (f.other ? '<input id="fName" class="box" style="margin-top:8px" aria-label="Tên bữa" placeholder="Tên bữa, ví dụ: Trước tập" value="' + esc(f.name) + '">' : '');
   const photos = f.photos.map((p, i) => p.removed ? '' :
     '<div class="pr"><div class="ph">' + (p.url ? '<img src="' + p.url + '" alt="">' : 'Ảnh') + '</div>' +
-    '<div class="m" style="flex:1">' + esc(p.caption) + '</div>' +
-    '<span class="x" data-rm="' + i + '">Xóa</span></div>').join('');
+    '<div class="m" style="flex:1">' + esc(p.caption) + '</div><span class="x" data-rm="' + i + '">Xóa</span></div>').join('');
   const ptBlock = f.pt ? '<div class="sec">PT chốt</div><div class="cl" style="margin-top:6px"><div><span>Kcal</span><b>' + fmt(kc(f.pt.p || 0, f.pt.c || 0, f.pt.f || 0)) + '</b></div><div><span>P</span><b>' + fmt(f.pt.p || 0) + '</b></div><div><span>C</span><b>' + fmt(f.pt.c || 0) + '</b></div><div><span>F</span><b>' + fmt(f.pt.f || 0) + '</b></div></div>' +
     (f.pt.note ? '<div class="m" style="margin-top:6px">PT ghi chú: ' + esc(f.pt.note) + '</div>' : '') : '';
-  $app.innerHTML = '<div class="wrap frm">' +
-    '<div class="top"><span class="bk" id="cancel"><b>&lsaquo;</b>Quay lại</span><div class="k">' + (f.id ? 'Sửa bữa' : 'Thêm bữa') + '</div></div>' +
-    '<div class="t">' + (f.id ? esc(f.name || 'Bữa ăn') : 'Bữa mới') + '</div>' +
-    '<div class="fl" style="margin-top:14px">Tên bữa<i class="req">Bắt buộc</i></div><input id="fName" class="in" value="' + esc(f.name) + '" placeholder="Sáng, Trưa, Tối...">' +
-    '<div class="fl">Món ăn và khối lượng</div><div class="fh">Chọn món từ thư viện, nhập số gam</div>' +
-    '<div id="its"></div><input id="fQ" class="in" style="margin-top:8px" placeholder="Tìm món trong thư viện" autocomplete="off" value="' + esc(f.q) + '"><div id="res"></div>' +
-    '<div class="fl">Món ghi tay<i>Không bắt buộc</i></div><div class="fh">Món không có trong thư viện, ghi tên và số gam</div>' +
-    '<textarea id="fNote" class="in" rows="2" placeholder="Bún bò 1 tô">' + esc(f.note) + '</textarea>' +
-    '<div class="fl">Macro<i>Không bắt buộc</i></div><div class="fh">Tự tính từ món đã chọn, bấm vào ô để sửa. Không chắc thì để trống, PT sẽ chốt số giúp</div>' +
-    '<div class="mc"><div><span class="ml">P · Đạm</span><input id="fP" class="in" type="number" step="any" inputmode="decimal" value="' + esc(f.p) + '"></div>' +
-    '<div><span class="ml">C · Tinh bột</span><input id="fC" class="in" type="number" step="any" inputmode="decimal" value="' + esc(f.c) + '"></div>' +
-    '<div><span class="ml">F · Béo</span><input id="fF" class="in" type="number" step="any" inputmode="decimal" value="' + esc(f.f) + '"></div>' +
-    '<div><span class="ml">Kcal</span><b id="fK"></b></div></div>' + ptBlock +
-    '<div class="fl">Ảnh món ăn<i>Không bắt buộc</i></div>' +
-    '<div class="pr" style="margin-top:8px"><div class="slot" id="slot"><b>+</b>Ảnh</div></div>' + photos +
-    '<div class="fl">Giờ ăn</div><input id="fTime" type="time" class="in" value="' + esc(f.time) + '" style="width:auto">' +
-    (f.id ? '<div class="foot"><span></span><span class="lk ac" id="del">Xóa bữa</span></div>' : '') +
-    '</div><div class="bar"><div><button class="bt" id="save">Lưu</button></div></div>';
-  calcK(); renderItems(); renderRes();
-  document.getElementById('fQ').oninput = e => { S.form.q = e.target.value; renderRes(); };
-  [['fP', 'p'], ['fC', 'c'], ['fF', 'f']].forEach(a => {
-    document.getElementById(a[0]).oninput = () => {
-      const v = g(a[0]); S.form[a[1]] = v; S.form.off[a[1]] = (Number(v) || 0) - libSum()[a[1]]; calcK();
-    };
+  const named = !!f.name.trim();
+  $app.innerHTML = '<div class="wrap mf2" id="mform">' +
+    '<div class="top"><span class="bk" id="cancel"><b>&lsaquo;</b>Quay lại</span><div style="font-size:14px">' + (f.id ? 'Sửa bữa' : 'Thêm bữa') + '</div></div>' +
+    stepHtml(1, 'Bữa nào?', chips, !named, named) +
+    stepHtml(2, 'Ăn gì?', '<input id="fQ" class="find" placeholder="Tìm món..." aria-label="Tìm món" autocomplete="off" value="' + esc(f.q) + '"><div id="res"></div><div id="its">' + f.items.map(itemHtml).join('') + '</div>', named, false) +
+    stepHtml(3, 'Ảnh và giờ', '<div class="two"><button class="opt" id="slot">+ Ảnh</button><input id="fTime" type="time" class="opt" aria-label="Giờ ăn" value="' + esc(f.time) + '"></div>' + photos, false, false) +
+    ptBlock + (f.id ? '<div class="foot"><span></span><span class="lk ac" id="del">Xóa bữa</span></div>' : '') +
+    '</div><div class="bar tot"><div id="tot"></div></div>';
+  paintTot(); renderRes();
+  window.scrollTo(0, y);
+  $app.querySelectorAll('[data-meal]').forEach(b => b.onclick = () => {
+    syncForm(); const t = b.dataset.meal;
+    if (t === 'Khác') { if (!f.other) { f.other = true; f.name = ''; } } else { f.other = false; f.name = t; }
+    vForm();
+    if (t === 'Khác') document.getElementById('fName').focus();
   });
-  $app.querySelectorAll('.x').forEach(el => el.onclick = () => { syncForm(); const p = S.form.photos[Number(el.dataset.rm)]; if (p.id) p.removed = true; else S.form.photos.splice(Number(el.dataset.rm), 1); vForm(); });
+  if (f.other) document.getElementById('fName').oninput = e => { f.name = e.target.value; paintTot(); };
+  document.getElementById('fQ').oninput = e => { f.q = e.target.value; renderRes(); };
+  $app.querySelectorAll('[data-g]').forEach(inp => inp.oninput = () => {
+    const i = Number(inp.dataset.g), it = f.items[i]; it.g = Number(inp.value) || 0;
+    if (!it.nm) { const x = itemMacro(it); document.getElementById('ik' + i).textContent = fmt(x.k) + ' kcal'; document.getElementById('il' + i).innerHTML = mLine(x); }
+    paintTot();
+  });
+  $app.querySelectorAll('[data-rm2]').forEach(b => b.onclick = () => { syncForm(); f.items.splice(Number(b.dataset.rm2), 1); vForm(); });
+  $app.querySelectorAll('.x').forEach(el => el.onclick = () => { syncForm(); const p = f.photos[Number(el.dataset.rm)]; if (p.id) p.removed = true; else f.photos.splice(Number(el.dataset.rm), 1); vForm(); });
   document.getElementById('slot').onclick = openSheet;
   document.getElementById('cancel').onclick = () => exitForm(false);
-  document.getElementById('save').onclick = saveMeal;
   if (f.id) document.getElementById('del').onclick = deleteMeal;
+}
+
+/* ---------- Ghi tay món không có trong thư viện ---------- */
+function handWrite() {
+  syncForm(); S.hand = { name: S.form.q.trim(), g: '', p: '', c: '', f: '' };
+  S.view = 'hand'; window.scrollTo(0, 0); vHand();
+}
+function readHand() {
+  const h = S.hand;
+  h.name = g('hN'); h.g = g('hG'); h.p = g('hp'); h.c = g('hc'); h.f = g('hf');
+  const gram = Number(h.g) || 0, none = h.p === '' && h.c === '' && h.f === '';
+  const part = { p: Number(h.p) || 0, c: Number(h.c) || 0, f: Number(h.f) || 0 };
+  const per = k => gram > 0 ? Math.round(part[k] * 10000 / gram) / 100 : 0;
+  return { name: h.name.trim(), g: gram, nm: none, part: part, item: { name: h.name.trim(), g: gram, p: per('p'), c: per('c'), f: per('f'), nm: none } };
+}
+function vHand() {
+  const h = S.hand;
+  const mac = '<div class="three">' + MC.map(a => '<div><span class="m">' + a[2] + ' · ' + a[1] + '</span><input id="h' + a[0] + '" class="box" type="number" min="0" step="any" inputmode="decimal" aria-label="' + a[1] + '" value="' + esc(h[a[0]]) + '"></div>').join('') + '</div>' +
+    '<div class="m" style="margin-top:10px">Số của cả phần này. Không biết thì để trống, PT chốt giúp</div>';
+  $app.innerHTML = '<div class="wrap mf2" id="hform"><div class="top"><span class="bk" id="cancel"><b>&lsaquo;</b>Quay lại</span><div style="font-size:14px">Ghi tay</div></div>' +
+    stepHtml(1, 'Tên món', '<input id="hN" class="box" aria-label="Tên món" value="' + esc(h.name) + '">', false, !!h.name) +
+    stepHtml(2, 'Bao nhiêu gam?', '<input id="hG" class="find gram" type="number" min="0" step="any" inputmode="decimal" aria-label="Số gam" value="' + esc(h.g) + '">', true, false) +
+    stepHtml(3, 'Macro (không bắt buộc)', mac, false, false) +
+    '</div><div class="bar tot"><div id="tot"></div></div>';
+  const paint = () => {
+    const d = readHand(), x = d.part;
+    document.getElementById('tot').innerHTML = totHtml({ p: x.p, c: x.c, f: x.f, k: kc(x.p, x.c, x.f), miss: 0 }, 'Thêm vào bữa', 'hadd');
+    document.getElementById('hadd').onclick = handDone;
+  };
+  paint();
+  $app.querySelectorAll('input').forEach(i => i.oninput = paint);
+  document.getElementById('cancel').onclick = () => { S.view = 'form'; vForm(); };
+  document.getElementById('hG').focus();
+}
+function handDone() {
+  const d = readHand();
+  if (!d.name) { toast('Nhập tên món'); return; }
+  if (!(d.g > 0)) { toast('Nhập số gam'); return; }
+  if (d.part.p < 0 || d.part.c < 0 || d.part.f < 0) { toast('Macro không được âm'); return; }
+  const back = () => { S.form.items.push(d.item); S.form.q = ''; S.view = 'form'; window.scrollTo(0, 0); vForm(); };
+  /* đã có món cùng tên thì không hỏi lưu nữa */
+  if (S.foods.some(x => NORM(x.name) === NORM(d.name))) return back();
+  askSave(d, back);
+}
+function askSave(d, back) {
+  const ov = document.createElement('div'); ov.className = 'ov';
+  const sh = document.createElement('div'); sh.className = 'sh ask';
+  sh.innerHTML = '<div><div class="q">Lưu "' + esc(d.name) + '"?</div><div class="m">Lần sau chỉ cần nhập gam. Chỉ bạn và PT thấy.</div>' +
+    (d.nm ? '<div class="m" style="margin-top:6px">Chưa có số, PT sẽ nhập sau</div>' : mLine(d.part)) +
+    '<button class="bt2" id="sy" style="margin-top:18px">Lưu vào món của tôi</button><button class="bt2 pale" id="sn">Không, chỉ lần này</button></div>';
+  const close = () => { ov.remove(); sh.remove(); };
+  document.body.appendChild(ov); document.body.appendChild(sh);
+  ov.onclick = close;
+  sh.querySelector('#sn').onclick = () => { close(); back(); };
+  sh.querySelector('#sy').onclick = async () => {
+    const b = sh.querySelector('#sy'); b.disabled = true; b.textContent = 'Đang lưu...';
+    try {
+      const it = d.item;
+      const r = await sb.from('foods').insert({ name: it.name, p: it.p, c: it.c, f: it.f, has_macro: !it.nm, owner_id: S.me.id }).select().single();
+      if (r.error) throw r.error;
+      S.foods.push(r.data); toast('Đã lưu món');
+    } catch (e) { console.error(e); toast('Chưa lưu được món, bữa vẫn có món này'); }
+    close(); back();
+  };
 }
 function openSheet() {
   const ov = document.createElement('div'); ov.className = 'ov';
@@ -797,20 +919,23 @@ document.getElementById('fLib').onchange = e => { const fl = Array.from(e.target
 async function saveMeal() {
   syncForm();
   const f = S.form, btn = document.getElementById('save');
-  if (!f.name.trim()) { toast('Nhập tên bữa'); return; }
+  if (!f.name.trim()) { toast(f.other ? 'Nhập tên bữa' : 'Chọn bữa nào trước'); window.scrollTo(0, 0); return; }
+  if (f.items.some(it => !it.old && !(it.g > 0))) { toast('Có món chưa nhập gam'); return; }
   btn.disabled = true; btn.textContent = 'Đang lưu...';
   try {
+    const s = sumItems(f.items);
     const rec = {
-      day: S.day, name: f.name.trim(), note: [f.items.map(it => it.name + ' ' + r1(it.g) + 'g').join(', '), f.note.trim()].filter(Boolean).join(', ') || null,
+      day: S.day, name: f.name.trim(), note: noteOf(f.items) || null, items: f.items.length ? f.items : null,
       eaten_at: new Date(S.day + 'T' + f.time + ':00').toISOString(),
-      est_p: num(f.p), est_c: num(f.c), est_f: num(f.f)
+      est_p: s.n ? s.p : null, est_c: s.n ? s.c : null, est_f: s.n ? s.f : null
     };
+    /* chưa chạy SQL v7 thì vẫn lưu được bữa, chỉ không giữ danh sách món */
+    const write = async fn => { let r = await fn(rec); if (r.error && /items/.test(r.error.message || '')) { delete rec.items; r = await fn(rec); } if (r.error) throw r.error; return r; };
     let id = f.id;
-    if (id) {
-      const r = await sb.from('meals').update(rec).eq('id', id); if (r.error) throw r.error;
-    } else {
+    if (id) await write(x => sb.from('meals').update(x).eq('id', id));
+    else {
       rec.client_id = S.target.id;
-      const r = await sb.from('meals').insert(rec).select('id').single(); if (r.error) throw r.error;
+      const r = await write(x => sb.from('meals').insert(x).select('id').single());
       id = r.data.id;
     }
     const removed = f.photos.filter(p => p.removed && p.id);
@@ -1347,30 +1472,55 @@ async function openLibrary() {
   try {
     loading();
     const r = await sb.from('foods').select('*').order('name'); if (r.error) throw r.error;
-    S.foods = r.data || []; S.lq = ''; S.view = 'lib'; vLibrary();
+    S.foods = r.data || []; S.owners = {};
+    if (isPt()) {
+      const p = await sb.from('profiles').select('id,full_name,email'); if (p.error) throw p.error;
+      (p.data || []).forEach(x => { S.owners[x.id] = x.full_name || x.email || ''; });
+    }
+    S.lq = ''; S.view = 'lib'; vLibrary();
   } catch (e) { fail(e); }
+}
+function ownedHtml() {
+  const list = S.foods.filter(x => x.owner_id);
+  if (!list.length) return '';
+  return '<div class="st2">Món khách lưu (' + list.length + ')</div>' + list.map(x => {
+    const has = x.has_macro !== false;
+    return '<div class="own"><b>' + esc(x.name) + '</b><div class="m">' + esc(S.owners[x.owner_id] || '') + (has ? ' · ' + fmt(kc(x.p, x.c, x.f)) + ' kcal / 100g' : '') + '</div>' +
+      (has ? mLine(x) : '<div class="ac" style="font-size:13px;margin-top:8px">Chưa có số</div>') +
+      '<div class="acts"><button data-edit="' + x.id + '"' + (has ? '' : ' class="on"') + '>' + (has ? 'Sửa số' : 'Nhập số') + '</button>' +
+      (has ? '<button class="on" data-share="' + x.id + '">Đưa vào thư viện</button>' : '') + '</div></div>';
+  }).join('') + '<div class="st2">Thư viện chung</div>';
 }
 function vLibrary() {
   const pt = isPt();
   const head = pt ? brandH()
     : brandH() + '<div class="bk" id="bk"><b>&lsaquo;</b>Cài đặt</div><div class="k">Thư viện</div>';
-  $app.innerHTML = shell(head + '<div class="t">Thư viện món ăn</div><div class="m">Số trên 100g. ' + (pt ? 'Khách chọn món từ đây khi thêm bữa.' : 'Món PT đã nhập, chọn khi thêm bữa.') + '</div>' +
+  $app.innerHTML = shell(head + '<div class="t">Thư viện món ăn</div><div class="m">Số trên 100g. ' + (pt ? 'Khách chọn món từ đây khi thêm bữa.' : 'Món PT đã nhập và món bạn đã lưu.') + '</div>' +
+    (pt ? ownedHtml() : '') +
     '<input id="lq" class="in" style="margin-top:14px" placeholder="Tìm món" autocomplete="off" value="' + esc(S.lq) + '">' + (pt ? '<button class="bt ghost" id="addf" style="margin:14px 0 4px">Thêm món</button>' : '') + '<div id="ll"></div>', pt ? 'lib' : 'set');
   const list = () => {
     const nq = NORM(S.lq.trim());
-    const ms = S.foods.filter(x => !nq || NORM(x.name).indexOf(nq) > -1);
-    document.getElementById('ll').innerHTML = ms.length ? ms.map(x => '<div class="vl" data-id="' + x.id + '"><span>' + esc(x.name) + '<span class="m" style="display:block">' + fmt(kc(x.p, x.c, x.f)) + ' kcal</span></span><span class="m" style="text-align:right;white-space:nowrap">P' + fmt(x.p) + ' C' + fmt(x.c) + ' F' + fmt(x.f) + '</span></div>').join('')
+    const ms = S.foods.filter(x => !(pt && x.owner_id) && (!nq || NORM(x.name).indexOf(nq) > -1));
+    document.getElementById('ll').innerHTML = ms.length ? ms.map(x => '<div class="vl" data-id="' + x.id + '"><span>' + esc(x.name) + (x.owner_id ? '<span class="tag">Của tôi</span>' : '') + '<span class="m" style="display:block">' + (x.has_macro === false ? 'Chưa có số' : fmt(kc(x.p, x.c, x.f)) + ' kcal') + '</span></span><span class="m" style="text-align:right;white-space:nowrap">' + (x.has_macro === false ? '' : 'P' + fmt(x.p) + ' C' + fmt(x.c) + ' F' + fmt(x.f)) + '</span></div>').join('')
       : '<div class="empty" style="padding:36px 0"><div>' + (S.foods.length ? 'Không thấy món này' : 'Chưa có món nào') + '</div><div class="m">' + (pt ? 'Bấm Thêm món ở trên' : 'PT chưa nhập món vào thư viện') + '</div></div>';
     if (pt) document.querySelectorAll('#ll .vl').forEach(el => el.onclick = () => vFood(S.foods.find(x => x.id === el.dataset.id)));
   };
   list();
   document.getElementById('lq').oninput = e => { S.lq = e.target.value; list(); };
-  if (pt) { document.getElementById('addf').onclick = () => vFood(null); }
+  if (pt) {
+    document.getElementById('addf').onclick = () => vFood(null);
+    $app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => vFood(S.foods.find(x => x.id === b.dataset.edit)));
+    $app.querySelectorAll('[data-share]').forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      try { const r = await sb.from('foods').update({ owner_id: null }).eq('id', b.dataset.share); if (r.error) throw r.error; toast('Đã đưa vào thư viện chung'); await openLibrary(); }
+      catch (e) { b.disabled = false; fail(e); }
+    });
+  }
   else { document.getElementById('bk').onclick = vSettings; bindTabs(); }
 }
 function vFood(x) {
   S.view = 'food';
-  const e = x || { name: '', p: '', c: '', f: '' };
+  const e = !x ? { name: '', p: '', c: '', f: '' } : (x.has_macro === false ? { name: x.name, p: '', c: '', f: '' } : x);
   $app.innerHTML = '<div class="wrap frm"><div class="top"><span class="bk" id="cancel"><b>&lsaquo;</b>Quay lại</span><div class="k">' + (x ? 'Sửa món' : 'Thêm món') + '</div></div>' +
     '<div class="t">' + (x ? esc(x.name) : 'Món mới') + '</div>' +
     '<div class="fl" style="margin-top:14px">Tên món<i class="req">Bắt buộc</i></div><input id="xN" class="in" value="' + esc(e.name) + '" placeholder="Ức gà luộc">' +
@@ -1388,6 +1538,7 @@ function vFood(x) {
     const n = g('xN').trim(); if (!n) { toast('Nhập tên món'); return; }
     try {
       const rec = { name: n, p: num(g('xP')) || 0, c: num(g('xC')) || 0, f: num(g('xF')) || 0 };
+      if (x && x.has_macro === false) rec.has_macro = [g('xP'), g('xC'), g('xF')].some(v => v !== '');
       const r = x ? await sb.from('foods').update(rec).eq('id', x.id) : await sb.from('foods').insert(rec);
       if (r.error) throw r.error; await openLibrary();
     } catch (er) { fail(er); }
@@ -1455,7 +1606,7 @@ async function runIntro(sessP) {
       const e = e3(p);
       ringT(dx * e, dy * e, endRot, 1 + (SC - 1) * e, 1);
       txS(t1, tx1 * e, ty1 * e, 1 + (S2 - 1) * e); txS(t2, tx2 * e, ty2 * e, 1 + (S2 - 1) * e);
-      ov.style.background = 'rgba(246,243,238,' + (1 - e) + ')';
+      ov.style.background = 'rgba(248,240,233,' + (1 - e) + ')';
     });
     wrap.classList.remove('pre'); hide(); return;
   }
