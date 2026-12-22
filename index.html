@@ -375,6 +375,32 @@ body.wide .rl span{display:inline}
 .wf input{width:120px;border:1px solid #D9C9BB;border-radius:8px;background:none;font:inherit;font-size:16px;color:inherit;text-align:right;padding:7px 9px;outline:none}
 .wf input:focus{border-color:#A84A30}
 .wf em{font-style:normal;width:18px;font-size:12px;color:#6B665C}
+/* v16: PT, tab Khách và Nhật ký theo khách */
+.avt{width:44px;height:44px;flex:none;border-radius:50%;background:#E7E2D8;color:#625D54;display:flex;align-items:center;justify-content:center;font-size:13px}
+.avt.s{width:32px;height:32px;font-size:11px}
+.avt.l{width:56px;height:56px;font-size:16px}
+.gbd{flex:none;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#A84A30;color:#fff;font-size:11px;line-height:1.3;padding:3px 8px;border-radius:4px}
+.crw{align-items:center}
+.cno{min-width:14px;flex:none;font-size:13px;color:#6B665C}
+.nln{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;min-width:0}
+.nln>.n,.gph>.n{min-width:0;overflow-wrap:anywhere}
+.pth{display:flex;align-items:center;gap:12px;margin:8px 0 10px}
+.pth .n{font-size:22px}
+.fch{display:flex;gap:8px;margin:0 0 14px}
+.fch button{height:40px;padding:0 14px;border:1px solid #B9B3A6;border-radius:8px;background:transparent;font:inherit;font-size:13px;color:#1C1B19;cursor:pointer}
+.fch button.on{background:#1C1B19;border-color:#1C1B19;color:#F8F0E9}
+.gph{display:flex;align-items:center;gap:10px;border-top:1px solid #1C1B19;padding:12px 0 4px;margin-top:12px;font-size:15px}
+.gph .m{margin-left:auto;flex:none}
+.jrw .ph{width:64px;height:64px}
+.jrw .rh{align-items:center;min-height:36px}
+.jrw .rh>span:first-child{min-width:0;overflow-wrap:anywhere}
+.jrw .rh .m{margin-left:6px;white-space:nowrap}
+.jrw.lst{border-bottom:0}
+.cfm{flex:none;height:36px;padding:0 16px;border:0;border-radius:8px;background:#A84A30;color:#fff;font:inherit;font-size:13px;cursor:pointer;position:relative}
+.cfm:after{content:"";position:absolute;inset:-5px}
+.cfm.no{background:transparent;color:#A84A30;border:1px solid #A84A30}
+.cfm[disabled]{opacity:.5}
+.cfd{flex:none;font-size:12px;color:#6B665C}
 </style>
 </head>
 <body>
@@ -548,7 +574,7 @@ function bindTabs() { }
 const TBN = ['log', 'menu', 'goal', 'set'];
 const PTN = ['clients', 'wait', 'plib', 'pset'];
 const navKeys = () => isPt() ? PTN : TBN;
-const TBL = { clients: 'Khách', wait: 'Chờ chốt', plib: 'Thư viện', pset: 'Cài đặt', log: 'Nhật ký', menu: 'Thực đơn', goal: 'Mục tiêu', set: 'Cài đặt' };
+const TBL = { clients: 'Khách', wait: 'Nhật ký', plib: 'Thư viện', pset: 'Cài đặt', log: 'Nhật ký', menu: 'Thực đơn', goal: 'Mục tiêu', set: 'Cài đặt' };
 const TBI = {
   log: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-11a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1m3 0v18"/><path d="M13 8l2 0"/><path d="M13 12l2 0"/></svg>',
   menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 3v12h-5c-.023 -3.681 .184 -7.406 5 -12m0 12v6h-1v-3m-10 -14v17m-3 -17v3a3 3 0 1 0 6 0v-3"/></svg>',
@@ -557,7 +583,7 @@ const TBI = {
 };
 const S24 = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
 TBI.clients = S24('M9 11a4 4 0 1 0 0-8a4 4 0 0 0 0 8M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85');
-TBI.wait = S24('M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M8 12l3 3l5-6');
+TBI.wait = TBI.log;
 TBI.plib = S24('M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 17h13');
 TBI.pset = TBI.set;
 const TB = (() => {
@@ -664,12 +690,20 @@ matchMedia('(min-width:1024px)').addEventListener('change', async () => {
   } catch (e) { fail(e); }
 });
 
+/* avatar chữ cái (2 chữ cuối của tên), ô mục tiêu lấy từ mục Hướng, cân mới nhất */
+function avt(t, cls) {
+  const w = String(t.full_name || t.email || '?').trim().split(/\s+/).slice(-2);
+  return '<span class="avt ' + (cls || '') + '" aria-hidden="true">' + esc(w.map(x => Array.from(x)[0] || '').join('').toUpperCase()) + '</span>';
+}
+const gbd = t => t.w_dir ? '<span class="gbd">' + esc(t.w_dir) + '</span>' : '';
+const wNow = t => { const w = t.w_now == null ? t.w_start : t.w_now; return w == null ? '' : kgf(w) + ' kg'; };
+
 /* đầu trang khi PT đang xem một khách */
 const PTT = [['log', 'Nhật ký'], ['menu', 'Thực đơn'], ['track', 'Theo dõi'], ['goals', 'Mục tiêu']];
 function ptHead(a) {
   const d = isDesk();
   return (d ? '' : '<div class="bk" id="ptb"><b>&lsaquo;</b>Khách hàng</div>') +
-    '<div class="nmh"><span>' + nm(S.target) + '</span>' + (d ? '<span class="sw" id="ptb">Đổi khách &rsaquo;</span>' : '') + '</div>' +
+    '<div class="pth">' + avt(S.target, 'l') + '<div class="mid"><div class="nln"><span class="n">' + nm(S.target) + '</span>' + gbd(S.target) + '</div>' + (wNow(S.target) ? '<div class="m" style="margin-top:3px">' + wNow(S.target) + '</div>' : '') + '</div>' + (d ? '<span class="sw" id="ptb">Đổi khách &rsaquo;</span>' : '') + '</div>' +
     '<div class="ptt">' + PTT.map(x => '<span data-pt="' + x[0] + '" class="' + (x[0] === a ? 'on' : '') + '">' + x[1] + '</span>').join('') + '</div>';
 }
 function bindPtHead() {
@@ -1130,10 +1164,11 @@ async function fetchClients() {
     return { prof: c, todayCount: td.length, todayK: k, unconf: ms.filter(m => !m.pt_confirmed_at).length };
   });
 }
-function clientRow(c) {
-  const sub = c.todayCount ? c.todayCount + ' bữa, ' + fmt(c.todayK) + ' / ' + fmt(c.prof.kcal_goal) + ' kcal' : 'Chưa ghi hôm nay';
-  return '<div class="rw' + (isDesk() && c.prof.id === S.cid ? ' row-on' : '') + '" data-c="' + c.prof.id + '"><div class="mid"><div class="n">' + esc(c.prof.full_name || c.prof.email) + '</div><div class="m" style="margin-top:2px">' + sub + '</div></div>' +
-    (c.unconf ? '<span class="ac" style="align-self:center">' + c.unconf + '</span>' : '') + '</div>';
+function clientRow(c, i) {
+  const w = wNow(c.prof);
+  const sub = (w ? w + ' &middot; ' : '') + (c.todayCount ? c.todayCount + ' bữa hôm nay' : '<span class="ac">Chưa ghi hôm nay</span>');
+  return '<div class="rw crw' + (isDesk() && c.prof.id === S.cid ? ' row-on' : '') + '" data-c="' + c.prof.id + '"><span class="cno">' + (i + 1) + '</span>' + avt(c.prof) +
+    '<div class="mid"><div class="nln"><span class="n">' + nm(c.prof) + '</span>' + gbd(c.prof) + '</div><div class="m" style="margin-top:3px">' + sub + '</div></div></div>';
 }
 function openClient(id) {
   const c = S.clients.find(x => x.prof.id === id); if (!c) return;
@@ -1152,7 +1187,7 @@ async function openPtList() {
 }
 function vPtList() {
   const d = new Date();
-  $app.innerHTML = '<div class="wrap tbp">' + brandH() + '<div class="k">' + WD[d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '</div>' +
+  $app.innerHTML = '<div class="wrap tbp">' + brandH() + '<div class="k">' + WD[d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' &nbsp;&middot;&nbsp; ' + S.clients.length + ' khách</div>' +
     '<div class="t">Khách hàng</div>' +
     (S.clients.length ? S.clients.map(clientRow).join('') : '<div class="m" style="padding:16px 0">Chưa có khách nào.</div>') +
     '<button class="bt ghost" id="addc" style="margin-top:20px">Thêm khách</button></div>' + tabbar('clients');
@@ -1186,6 +1221,7 @@ async function ptWarm() {
   const quiet = p => Promise.resolve(p).catch(() => { });
   const since = ds(addDays(new Date(), -13));
   quiet(sb.from('meals').select('*, meal_photos(*)').is('pt_confirmed_at', null).gte('day', since).order('eaten_at', { ascending: false }).then(r => r));
+  quiet(sb.from('meals').select('*, meal_photos(*)').eq('day', ds(new Date())).order('eaten_at').then(r => r));
   quiet(sb.from('foods').select('*').order('name').then(r => r));
   quiet(sb.from('profiles').select('id,full_name,email').then(r => r));
   const ws = weekStart(ds(new Date())), end = addDays(new Date(), -1);
@@ -1266,41 +1302,78 @@ function vCreds(x) {
   if (x.create) document.getElementById('mo').onclick = () => vAddClient();
 }
 
-/* ---------- PT: chờ chốt (14 ngày gần đây) ---------- */
+/* ---------- PT: nhật ký theo khách (bữa hôm nay, và bữa chưa chốt trong 14 ngày) ---------- */
 async function openWait() {
   try {
     loading();
     await fetchClients();
-    const r = await sb.from('meals').select('*, meal_photos(*)').is('pt_confirmed_at', null).gte('day', ds(addDays(new Date(), -13))).order('eaten_at', { ascending: false });
-    if (r.error) throw r.error;
-    S.wm = (r.data || []).filter(m => S.clients.some(c => c.prof.id === m.client_id));
-    const paths = []; S.wm.forEach(m => (m.meal_photos || []).forEach(p => paths.push(p.path)));
+    const day = ds(new Date());
+    const [a, b] = await Promise.all([
+      sb.from('meals').select('*, meal_photos(*)').is('pt_confirmed_at', null).gte('day', ds(addDays(new Date(), -13))).order('eaten_at', { ascending: false }),
+      sb.from('meals').select('*, meal_photos(*)').eq('day', day).order('eaten_at')
+    ]);
+    if (a.error) throw a.error; if (b.error) throw b.error;
+    const mine = r => (r.data || []).filter(m => S.clients.some(c => c.prof.id === m.client_id));
+    S.wm = mine(a).reverse(); S.wt = mine(b); S.wday = day;
+    const paths = []; S.wm.concat(S.wt).forEach(m => (m.meal_photos || []).forEach(p => paths.push(p.path)));
     await signed(paths);
-    S.view = 'wait'; vWait();
+    vWait();
   } catch (e) { fail(e); }
 }
+/* chốt nhanh: lấy đúng số khách ước lượng đang hiện làm số chính thức */
+async function quickConfirm(m, btn) {
+  btn.disabled = true;
+  try {
+    const upd = { pt_p: Number(m.est_p) || 0, pt_c: Number(m.est_c) || 0, pt_f: Number(m.est_f) || 0, pt_confirmed_at: new Date().toISOString() };
+    const r = await sb.from('meals').update(upd).eq('id', m.id).is('pt_confirmed_at', null).select('id'); if (r.error) throw r.error;
+    if (!r.data || !r.data.length) { toast('Bữa này vừa thay đổi, đang tải lại'); if (S.view === 'wait') await openWait(); return; }
+    S.wt.forEach(x => { if (x.id === m.id) Object.assign(x, upd); });
+    S.wm = S.wm.filter(x => x.id !== m.id);
+    toast('Đã chốt ' + m.name);
+    if (S.view === 'wait') vWait();
+    fetchClients().then(() => NAV.sync()).catch(() => { });
+  } catch (e) { btn.disabled = false; fail(e); }
+}
 function vWait() {
+  S.view = 'wait';
   const desk = isDesk(), who = m => S.clients.find(c => c.prof.id === m.client_id).prof;
-  const sel = desk ? (S.wm.find(m => m.id === S.wsel) || S.wm[0] || null) : null;
-  const rows = S.wm.map(m => {
-    const ph = (m.meal_photos || [])[0], e = eff(m), d = parse(m.day), t = who(m);
-    const img = ph && urlCache[ph.path] ? '<img src="' + urlCache[ph.path] + '" alt="">' : (ph ? 'Ảnh' : '');
-    return '<div class="rw' + (sel && sel.id === m.id ? ' row-on' : '') + '" data-id="' + m.id + '"><div class="ph" style="width:64px;height:64px">' + img + '</div><div class="mid" style="align-self:center">' +
-      '<div class="n">' + esc(t.full_name || t.email) + ' &middot; ' + esc(m.name) + '</div><div class="m">' + (e ? fmt(e.k) + ' kcal ước lượng' : 'Chưa có macro') + '</div></div>' +
-      '<div class="m" style="text-align:right;align-self:center">' + hhmm(m.eaten_at) + '<br>' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '</div></div>';
-  }).join('');
-  const list = '<div class="k">' + S.wm.length + ' bữa</div><div class="t">Chờ chốt</div>' + (rows || '<div class="empty"><div>Đã chốt hết</div><div class="m">14 ngày gần đây không còn bữa nào chờ</div></div>');
+  const open = S.wf === 'open', ms = open ? S.wm : S.wt, wd = parse(S.wday);
+  const row = (m, last) => {
+    const ph = (m.meal_photos || []).slice().sort((a, b) => a.created_at < b.created_at ? -1 : 1)[0], e = eff(m), d = parse(m.day);
+    const img = ph ? (urlCache[ph.path] ? '<img src="' + urlCache[ph.path] + '" alt="">' : 'Ảnh') : '';
+    const act = m.pt_confirmed_at ? '<span class="cfd">&#10003; Đã chốt</span>' : (e ? '<button class="cfm" data-ok="' + m.id + '">Chốt</button>' : '<button class="cfm no">Nhập</button>');
+    return '<div class="rw jrw' + (last ? ' lst' : '') + '" data-id="' + m.id + '"><div class="ph">' + img + '</div><div class="mid">' +
+      '<div class="rh"><span><span class="n">' + esc(m.name) + '</span><span class="m">' + (e ? fmt(e.k) + ' kcal' : 'Chưa có macro') + '</span></span>' + act + '</div>' +
+      '<div class="m">' + hhmm(m.eaten_at) + (open ? ' &middot; ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) : '') + '</div>' +
+      (m.note ? '<div class="nt">' + esc(m.note) + '</div>' : '') + '</div></div>';
+  };
+  let order = [], body = '';
+  /* khách đã ghi lên trước, khách chưa ghi dồn xuống cuối */
+  const gs = S.clients.map(c => ({ c: c, ms: ms.filter(m => m.client_id === c.prof.id) }));
+  gs.filter(x => x.ms.length).concat(open ? [] : gs.filter(x => !x.ms.length)).forEach(x => {
+    order = order.concat(x.ms);
+    body += '<div class="gph">' + avt(x.c.prof, 's') + '<span class="n">' + nm(x.c.prof) + '</span>' + (x.ms.length ? '' : '<span class="m">Chưa ghi</span>') + '</div>' + x.ms.map((m, i) => row(m, i === x.ms.length - 1)).join('');
+  });
+  const sel = desk ? (order.find(m => m.id === S.wsel) || order.find(m => !m.pt_confirmed_at) || order[0] || null) : null;
+  const list = '<div class="k">' + (open ? '14 ngày gần đây' : 'Hôm nay &nbsp;&middot;&nbsp; ' + pad(wd.getDate()) + '/' + pad(wd.getMonth() + 1)) + '</div><div class="t">Nhật ký</div>' +
+    '<div class="fch"><button data-f="today" class="' + (open ? '' : 'on') + '">Hôm nay</button><button data-f="open" class="' + (open ? 'on' : '') + '">Chưa chốt (' + S.wm.length + ')</button></div>' +
+    (body || '<div class="empty"><div>' + (open ? 'Đã chốt hết' : 'Chưa có khách nào') + '</div><div class="m">' + (open ? '14 ngày gần đây không còn bữa nào chờ' : 'Thêm khách ở tab Khách') + '</div></div>');
   const scroll = $app.querySelector('.pa') ? $app.querySelector('.pa').scrollTop : 0;
   if (desk) {
     $app.innerHTML = '<div class="dk"><div class="pa">' + list + '</div><div class="pb">' +
       (sel ? '<div class="k">' + nm(who(sel)) + ' &nbsp;&middot;&nbsp; ' + hhmm(sel.eaten_at) + '</div><div class="t">' + esc(sel.name) + '</div>' + mealBody(sel) + '<button class="bt" id="ok" style="margin-top:20px">Chốt macro</button>' : '') +
       '</div></div>' + tabbar('wait');
     $app.querySelector('.pa').scrollTop = scroll;
-    if (sel) bindMeal(sel, openWait);
+    if (sel) { bindMeal(sel, openWait); $app.querySelector('.rw[data-id="' + sel.id + '"]').classList.add('row-on'); }
   } else $app.innerHTML = '<div class="wrap tbp">' + brandH() + list + '</div>' + tabbar('wait');
+  $app.querySelectorAll('[data-f]').forEach(el => el.onclick = () => { S.wf = el.dataset.f; window.scrollTo(0, 0); vWait(); });
+  $app.querySelectorAll('[data-ok]').forEach(el => el.onclick = ev => { ev.stopPropagation(); quickConfirm(ms.find(x => x.id === el.dataset.ok), el); });
   $app.querySelectorAll('.rw').forEach(el => el.onclick = () => {
-    const m = S.wm.find(x => x.id === el.dataset.id);
-    if (desk) { S.wsel = m.id; vWait(); } else { window.scrollTo(0, 0); vPtMeal(m, who(m), vWait, openWait); }
+    const m = ms.find(x => x.id === el.dataset.id);
+    if (desk) { S.wsel = m.id; vWait(); return; }
+    /* xem xong quay về đúng chỗ đang cuộn */
+    const y = window.scrollY; window.scrollTo(0, 0);
+    vPtMeal(m, who(m), () => { vWait(); window.scrollTo(0, y); }, async () => { await openWait(); window.scrollTo(0, y); });
   });
 }
 
