@@ -401,6 +401,30 @@ body.wide .rl span{display:inline}
 .cfm.no{background:transparent;color:#A84A30;border:1px solid #A84A30}
 .cfm[disabled]{opacity:.5}
 .cfd{flex:none;font-size:12px;color:#6B665C}
+.pcard{background:#1C1B19;color:#F8F0E9;padding:16px;margin:14px 0 18px;font-size:14px;line-height:1.4}
+.pcard p{margin:12px 0 0;display:flex;gap:8px}
+.pcard button{font:inherit;font-size:13px;border:0;cursor:pointer;padding:10px 18px;background:transparent;color:#F8F0E9}
+.pcard .y{background:#B4553A;color:#fff}
+.tgl{display:inline-block;width:44px;height:26px;border-radius:13px;background:#C9BEB3;position:relative;vertical-align:middle}
+.tgl::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:10px;background:#fff;transition:left .15s}
+.tgl.on{background:#B4553A}
+.tgl.on::after{left:21px}
+.wk7{position:relative;height:156px;margin-top:12px}
+.wband{position:absolute;left:0;right:0;background:#E6D9CC}
+.wcs{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));height:100%}
+.wc{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;border:0;background:transparent;padding:0;font:inherit;color:inherit;cursor:pointer;min-width:0}
+.wc.sel{background:rgba(28,27,25,.06)}
+.wv{font-size:11px;white-space:nowrap}
+.wc i{width:18px;border-radius:3px 3px 0 0}
+.wok{background:#1C1B19}
+.woff{background:#B4553A}
+.wtd{background:#CDBFB2}
+.wbd{background:#E6D9CC}
+.wnm{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:12px;color:#6B665C;margin-top:6px}
+.wnm .on{color:#1C1B19;font-weight:600}
+.wlg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:#6B665C;margin-top:10px}
+.wlg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.wdt{font-size:12px;line-height:1.5;border-top:.5px solid #E4D8CD;margin:10px 0 8px;padding-top:8px;min-height:44px}
 </style>
 </head>
 <body>
@@ -433,7 +457,7 @@ async function rcFetch(url, opt) {
   const rest = u.indexOf('/rest/v1/') > -1;
   if (method !== 'GET' || !rest) {
     /* có ghi dữ liệu thì bỏ hết bản cũ */
-    const write = method !== 'GET' && method !== 'HEAD' && (rest || u.indexOf('/functions/v1/') > -1);
+    const write = method !== 'GET' && method !== 'HEAD' && (rest || u.indexOf('/functions/v1/create-client') > -1);
     if (write) rcClear();
     try { return await fetch(url, opt); } finally { if (write) rcClear(); }
   }
@@ -547,10 +571,11 @@ async function enter(user) {
   const r = await sb.from('profiles').select('*').eq('id', user.id).single();
   if (r.error || !r.data) { await sb.auth.signOut(); return vLogin('Tài khoản chưa có hồ sơ, báo PT.'); }
   S.me = r.data; S.day = ds(new Date());
+  PUSH.check();
   RC.on = S.me.role === 'pt';
   if (RC.on) { await openPtList(); ptWarm(); } else await openHome(S.me);
 }
-async function logout() { RC.on = false; clearTimeout(RC.timer); rcClear(); await sb.auth.signOut(); S.cid = null; S.clients = []; S.me = null; S.ok = null; S.foods = null; S.form = null; vLogin(); }
+async function logout() { await PUSH.off(); RC.on = false; clearTimeout(RC.timer); rcClear(); await sb.auth.signOut(); S.cid = null; S.clients = []; S.me = null; S.ok = null; S.foods = null; S.form = null; vLogin(); }
 
 /* ---------- tiện ích chung ---------- */
 const NORM = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
@@ -854,11 +879,11 @@ function vHome() {
     if (S.adh) {
       const tt = dayTotals(S.adh.rows); let lab = '', dots = '';
       for (let i = 0; i < 7; i++) {
-        const x = addDays(S.adh.start, i), v = dayOk(tt[ds(x)], t);
+        const x = addDays(S.adh.start, i), v = ds(x) < ds(new Date()) ? dayOk(tt[ds(x)], t) : null;
         lab += '<span>' + WD[x.getDay()] + '</span>';
         dots += v === null ? '<span>–</span>' : '<span><i class="dt ' + (v ? 'on' : 'off') + '"></i></span>';
       }
-      week = '<div class="sec" style="margin:30px 0 12px">7 ngày gần nhất</div><div class="dy7">' + lab + dots + '</div><div class="lg"><span><i class="dt on"></i> đúng</span><span><i class="dt off"></i> lệch</span><span>– chưa ghi</span></div>';
+      week = '<div class="sec" style="margin:30px 0 12px">Tuần này</div><div class="dy7">' + lab + dots + '</div><div class="lg"><span><i class="dt on"></i> đúng</span><span><i class="dt off"></i> lệch</span><span>– chưa ghi</span></div>';
     }
     $app.innerHTML = '<div class="dk cli"><div class="pa">' + dateRow + '<div class="big4' + z + '">' + cells + '</div>' + week + '</div>' +
       '<div class="pb"><div><div class="k">Bữa ăn</div><div class="t">' + (dm.length ? dm.length + ' bữa' + (isToday ? ' hôm nay' : '') : 'Chưa ghi') + '</div>' + unl + (dm.length ? rows : empty) + addBtn + '</div></div></div>' + tabbar('log');
@@ -1125,6 +1150,7 @@ async function saveMeal() {
       const r = await write(x => sb.from('meals').insert(x).select('id').single());
       id = r.data.id;
     }
+    const isNew = !f.id;
     const removed = f.photos.filter(p => p.removed && p.id);
     if (removed.length) {
       await sb.storage.from(BUCKET).remove(removed.map(p => p.path));
@@ -1139,6 +1165,7 @@ async function saveMeal() {
         const r = await sb.from('meal_photos').insert({ meal_id: id, client_id: S.target.id, path: path, caption: p.caption.trim() || null }); if (r.error) throw r.error;
       }
     }
+    if (isNew && !isPt()) PUSH.tell({ action: 'meal', id: id });
     await exitForm(true);
   } catch (e) { fail(e); btn.disabled = false; btn.textContent = 'Lưu'; }
 }
@@ -1224,14 +1251,14 @@ async function ptWarm() {
   quiet(sb.from('meals').select('*, meal_photos(*)').eq('day', ds(new Date())).order('eaten_at').then(r => r));
   quiet(sb.from('foods').select('*').order('name').then(r => r));
   quiet(sb.from('profiles').select('id,full_name,email').then(r => r));
-  const ws = weekStart(ds(new Date())), end = addDays(new Date(), -1);
+  const ws = weekStart(ds(new Date()));
   for (const c of S.clients) {
     if (!RC.on) return;
     const id = c.prof.id;
     await Promise.all([
       quiet(sb.from('meals').select('*, meal_photos(*)').eq('client_id', id).gte('day', ds(ws)).lte('day', ds(addDays(ws, 6))).order('eaten_at').then(r => r)),
       quiet(sb.from('menu_items').select('*').eq('client_id', id).order('sort').order('created_at').then(r => r)),
-      quiet(sb.from('meals').select('day,pt_confirmed_at,est_p,est_c,est_f,pt_p,pt_c,pt_f').eq('client_id', id).gte('day', ds(addDays(end, -6))).lte('day', ds(end)).then(r => r))
+      quiet(sb.from('meals').select('day,pt_confirmed_at,est_p,est_c,est_f,pt_p,pt_c,pt_f').eq('client_id', id).gte('day', ds(ws)).lte('day', ds(addDays(ws, 6))).then(r => r))
     ]);
   }
 }
@@ -1513,6 +1540,7 @@ async function logWeight(t, kg) {
   const r = await sb.rpc('tm_log_weight', { p_client: t.id, p_kg: kg, p_day: ds(new Date()) });
   if (r.error) throw r.error;
   t.w_now = kg; if (S.me && S.me.id === t.id) S.me.w_now = kg;
+  if (!isPt() && S.me.id === t.id) PUSH.tell({ action: 'weight' });
 }
 async function openWeightHistory() {
   const t = S.target;
@@ -1552,7 +1580,7 @@ function vWeightHistory() {
 
 /* ---------- Mục tiêu (khách) / Theo dõi (PT) ---------- */
 async function loadGoal(target) {
-  const end = addDays(new Date(), -1), start = addDays(end, -6);
+  const start = weekStart(ds(new Date())), end = addDays(start, 6);
   const r = await sb.from('meals').select('day,pt_confirmed_at,est_p,est_c,est_f,pt_p,pt_c,pt_f').eq('client_id', target.id).gte('day', ds(start)).lte('day', ds(end));
   if (r.error) throw r.error;
   S.adh = { rows: r.data || [], start: start };
@@ -1567,13 +1595,7 @@ async function openGoal(target) {
 }
 function vGoalView() {
   const t = S.target, pt = isPt(), tot = dayTotals(S.adh.rows);
-  let okN = 0, recN = 0, un = 0, lab = '', dots = ''; const sum = { k: 0, p: 0, c: 0, f: 0 };
-  for (let i = 0; i < 7; i++) {
-    const d = addDays(S.adh.start, i), x = tot[ds(d)], v = dayOk(x, t);
-    lab += '<span>' + WD[d.getDay()] + '</span>';
-    if (v === null) dots += '<span>–</span>';
-    else { recN++; okN += v; un += x.un; sum.k += x.k; sum.p += x.p; sum.c += x.c; sum.f += x.f; dots += '<span><i class="dt ' + (v ? 'on' : 'off') + '"></i></span>'; }
-  }
+  const W = weekData(t, tot); const okN = W.okN, recN = W.recN, un = W.un, sum = W.sum;
   const diff = (a, gl) => { if (!gl) return '–'; const p = Math.round((a - gl) / gl * 100); return p === 0 ? 'đúng' : (p < 0 ? 'thiếu ' : 'dư ') + Math.abs(p) + '%'; };
   const row = (l, a, gl) => '<div class="tr"><span>' + l + '</span><span>' + fmt(a / recN) + '</span><span>' + (gl ? fmt(gl) : '–') + '</span><span class="m">' + diff(a / recN, Number(gl) || 0) + '</span></div>';
   const head = pt ? ptHead('track') : brandH() + '<div class="gname">' + nm(t) + '</div>';
@@ -1586,9 +1608,7 @@ function vGoalView() {
     '<div style="margin-top:8px"><span class="lk" id="pcfb" style="font-size:12px">P, C, F là gì</span></div>' +
     '<div id="pcf" class="cp" style="display:none;margin-top:8px"><b style="font-weight:500;color:#1C1B19">P</b> Protein: xây dựng và phục hồi cơ bắp<br><b style="font-weight:500;color:#1C1B19">C</b> Carbs: cung cấp năng lượng tập luyện<br><b style="font-weight:500;color:#1C1B19">F</b> Fat: hỗ trợ hormone và chức năng cơ thể</div>' +
     gcard('Note của PT', t.why_note ? '<div style="line-height:1.5;white-space:pre-wrap">' + esc(t.why_note) + '</div>' : '<div class="m">PT chưa ghi note.</div>') +
-    gcard('Theo đúng không', (recN ? '<div><span style="font-size:28px">' + okN + '/' + recN + '</span> <span style="font-size:13px">ngày đúng mục tiêu</span></div>'
-      : '<div>Chưa có ngày nào để tính</div><div class="m">Ghi bữa ăn và macro, 7 ngày gần nhất sẽ hiện ở đây</div>') +
-      '<div class="dy7" style="margin:10px 0">' + lab + dots + '</div><div class="lg" style="margin-bottom:8px"><span><i class="dt on"></i> đúng</span><span><i class="dt off"></i> lệch</span><span>– chưa ghi</span></div>' + note) +
+    gcard(W.title, '<div><span style="font-size:28px">' + okN + '/' + recN + '</span> <span style="font-size:13px">ngày đúng mục tiêu</span></div>' + W.chart + note) +
     (recN ? '<div class="gc" id="avgc"><button type="button" class="gfold" id="avgb" aria-expanded="false"><span>Trung bình mỗi ngày</span><i></i></button><div class="gavg"><div class="m" style="margin-bottom:8px">Tính trên ' + recN + ' ngày đã ghi</div>' +
       '<div class="tr h"><span></span><span>Thực ăn</span><span>Mục tiêu</span><span>Lệch</span></div>' +
       row('Kcal', sum.k, t.kcal_goal) + row('P', sum.p, t.p_goal) + row('C', sum.c, t.c_goal) + row('F', sum.f, t.f_goal) + '</div></div>' : ''), 'goal');
@@ -1596,7 +1616,50 @@ function vGoalView() {
   const ab = document.getElementById('avgb'); if (ab) ab.onclick = () => ab.setAttribute('aria-expanded', document.getElementById('avgc').classList.toggle('open'));
   const pb = document.getElementById('pcfb'), pc = document.getElementById('pcf');
   pb.onclick = () => { const o = pc.style.display === 'block'; pc.style.display = o ? 'none' : 'block'; pb.textContent = o ? 'P, C, F là gì' : 'Thu gọn'; };
+  bindWeek(W);
   if (pt) bindPtHead(); else bindTabs();
+}
+/* Tuần T2 - CN: hôm nay hiện cột nhưng chưa chấm đúng / lệch */
+function weekData(t, tot) {
+  const td = ds(new Date()), goal = Number(t.kcal_goal) || 0, pg = Number(t.p_goal) || 0;
+  const sum = { k: 0, p: 0, c: 0, f: 0 }; let okN = 0, recN = 0, un = 0;
+  const days = MD.map((lb, i) => {
+    const d = addDays(S.adh.start, i), key = ds(d), x = tot[key], today = key === td;
+    const v = !today && key < td ? dayOk(x, t) : null;
+    if (v !== null) { recN++; okN += v; un += x.un; sum.k += x.k; sum.p += x.p; sum.c += x.c; sum.f += x.f; }
+    return { lb: lb, d: d, x: x && x.k > 0 ? x : null, today: today, v: v };
+  });
+  const H = 132, max = Math.max(goal * 1.25, ...days.map(o => o.x ? o.x.k : 0), 1), h = k => Math.round(k / max * H);
+  const signed0 = n => (n > 0 ? '+' : '') + fmt(n);
+  const cols = days.map((o, i) => {
+    if (!o.x) return '<button type="button" class="wc" data-i="' + i + '"><span class="wv">–</span></button>';
+    const lab = o.today || !goal ? fmt(o.x.k) : signed0(Math.round(o.x.k - goal));
+    return '<button type="button" class="wc" data-i="' + i + '" aria-label="' + o.lb + ' ' + fmt(o.x.k) + ' kcal"><span class="wv">' + lab + '</span><i class="' + (o.today ? 'wtd' : o.v === 1 ? 'wok' : 'woff') + '" style="height:' + Math.max(3, h(o.x.k)) + 'px"></i></button>';
+  }).join('');
+  const band = goal ? '<div class="wband" style="bottom:' + h(goal * 0.9) + 'px;height:' + (h(goal * 1.1) - h(goal * 0.9)) + 'px"></div>' : '';
+  const names = days.map(o => '<span' + (o.today ? ' class="on"' : '') + '>' + o.lb + '</span>').join('');
+  const dm = d => d.getDate() + '/' + (d.getMonth() + 1);
+  const chart = '<div class="wk7">' + band + '<div class="wcs">' + cols + '</div></div><div class="wnm">' + names + '</div>' +
+    '<div class="wlg"><span><i class="wok"></i>đúng</span><span><i class="woff"></i>lệch</span><span><i class="wtd"></i>hôm nay</span>' + (goal ? '<span><i class="wbd"></i>vùng đúng</span>' : '') + '</div>' +
+    '<div class="wdt" id="wdt">Bấm vào cột để xem chi tiết</div>';
+  return { okN: okN, recN: recN, un: un, sum: sum, days: days, goal: goal, pg: pg, chart: chart, title: 'Tuần này · ' + dm(days[0].d) + ' đến ' + dm(days[6].d) };
+}
+function bindWeek(W) {
+  const box = document.getElementById('wdt');
+  document.querySelectorAll('.wc').forEach(b => b.onclick = () => {
+    const o = W.days[+b.dataset.i];
+    document.querySelectorAll('.wc').forEach(c => c.classList.toggle('sel', c === b));
+    const head = '<b>' + o.lb + ' ' + o.d.getDate() + '/' + (o.d.getMonth() + 1) + '</b>';
+    if (!o.x) { box.innerHTML = head + ': chưa ghi'; return; }
+    const why = [];
+    if (o.v !== null) {
+      const d = Math.round(o.x.k - W.goal);
+      if (W.goal && Math.abs(d) / W.goal > 0.10) why.push((d > 0 ? 'dư ' : 'thiếu ') + fmt(Math.abs(d)) + ' kcal');
+      if (W.pg && o.x.p < 0.9 * W.pg) why.push('thiếu đạm ' + fmt(W.pg - o.x.p) + 'g');
+    }
+    box.innerHTML = head + ': ' + fmt(o.x.k) + ' kcal · P ' + fmt(o.x.p) + ' · C ' + fmt(o.x.c) + ' · F ' + fmt(o.x.f) +
+      '<br>' + (o.today ? 'Hôm nay chưa tính' : o.v === 1 ? 'Đúng mục tiêu' : o.v === 0 ? 'Lệch: ' + why.join(', ') : 'Chưa đặt mục tiêu');
+  });
 }
 
 /* ---------- Thực đơn gợi ý ---------- */
@@ -1706,17 +1769,18 @@ function vSettings() {
   const sc = l => '<div class="st2">' + l + '</div>';
   if (isPt()) {
     $app.innerHTML = shell(brandH() + '<div class="k">Cài đặt</div><div style="font-size:24px;margin:6px 0 0">' + nm(S.me) + '</div>' +
-      sc('Tài khoản') + row('rn', 'Tên hiển thị', nm(S.me) + ' &nbsp;&rsaquo;') + row('rp', 'Mật khẩu', 'Đổi &nbsp;&rsaquo;') +
+      PUSH.rows(row, sc) + sc('Tài khoản') + row('rn', 'Tên hiển thị', nm(S.me) + ' &nbsp;&rsaquo;') + row('rp', 'Mật khẩu', 'Đổi &nbsp;&rsaquo;') +
       sc('Khác') + row('ra', 'Thêm True Meal ra màn hình chính', '&rsaquo;') +
       '<div class="ln2" id="lo" style="border:0"><span class="ac">Đăng xuất</span><span></span></div>', 'set');
     document.getElementById('rn').onclick = vRename;
     document.getElementById('rp').onclick = vPass;
     document.getElementById('ra').onclick = vInstall;
     document.getElementById('lo').onclick = logout;
+    PUSH.bind();
     return;
   }
   $app.innerHTML = shell(brandH() + '<div class="k">Cài đặt</div><div style="font-size:24px;margin:6px 0 0">' + nm(S.me) + '</div>' +
-    sc('Tài khoản') + row('rn', 'Tên hiển thị', nm(S.me) + ' &nbsp;&rsaquo;') + row('rp', 'Mật khẩu', 'Đổi &nbsp;&rsaquo;') +
+    PUSH.rows(row, sc) + sc('Tài khoản') + row('rn', 'Tên hiển thị', nm(S.me) + ' &nbsp;&rsaquo;') + row('rp', 'Mật khẩu', 'Đổi &nbsp;&rsaquo;') +
     sc('Xem lại') + row('rh', 'Lịch sử', 'Lịch cả tháng &nbsp;&rsaquo;') + row('rl', 'Thư viện', 'Món ăn &nbsp;&rsaquo;') +
     sc('Khác') + row('ra', 'Thêm True Meal ra màn hình chính', '&rsaquo;') +
     '<div class="ln2" id="lo" style="border:0"><span class="ac">Đăng xuất</span><span></span></div>', 'set');
@@ -1727,6 +1791,7 @@ function vSettings() {
   document.getElementById('rl').onclick = openLibrary;
   document.getElementById('ra').onclick = vInstall;
   document.getElementById('lo').onclick = logout;
+  PUSH.bind();
 }
 function vRename() {
   S.view = 'rename';
@@ -2001,6 +2066,81 @@ async function runIntro(sessP) {
   }
   hide();
 }
+/* ---------- thông báo đẩy ---------- */
+const PUSH = (() => {
+  const can = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  let on = false, key = null, busy = false, ready = false;
+  const call = async body => { const r = await sb.functions.invoke('notify', { body: body }); if (r.error) throw r.error; return r.data; };
+  const reg = () => navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready);
+  const b64 = s => Uint8Array.from(atob((s + '==='.slice((s.length + 3) % 4)).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const save = sub => { const j = sub.toJSON(); return sb.rpc('tm_push_save', { p_endpoint: sub.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth }).then(r => { if (r.error) throw r.error; }); };
+  const later = () => { try { return localStorage.getItem('tm_push_later') === '1'; } catch (e) { return false; } };
+  function paint() {
+    const old = document.getElementById('pcard'); if (old) old.remove();
+    if (S.view === 'set') { const b = document.getElementById('psw'); if (b) { vSettings(); return; } }
+    card();
+  }
+  function card() {
+    if (!can || !ready || on || later() || Notification.permission === 'denied' || document.getElementById('pcard')) return;
+    if (!S.me || S.view !== (isPt() ? 'wait' : 'home')) return;
+    const w = document.querySelector('#app .wrap'); if (!w) return;
+    const el = document.createElement('div'); el.id = 'pcard'; el.className = 'pcard';
+    el.innerHTML = '<div>' + (isPt() ? 'Bật thông báo để biết khách vừa ghi gì' : 'Bật thông báo để nhận mục tiêu lúc 6:00 và số còn lại sau mỗi bữa') +
+      '</div><p><button type="button" class="y">Bật</button><button type="button" class="n">Để sau</button></p>';
+    const h = w.querySelector('.brand.h'); if (h) h.after(el); else w.prepend(el);
+    el.querySelector('.y').onclick = enable;
+    el.querySelector('.n').onclick = () => { try { localStorage.setItem('tm_push_later', '1'); } catch (e) { } el.remove(); };
+  }
+  async function check() {
+    if (!can) return;
+    try {
+      const sw = await reg(), sub = await sw.pushManager.getSubscription();
+      key = (await call({ action: 'key' })).key;
+      on = !!sub && Notification.permission === 'granted';
+      if (on) await save(sub);
+      ready = true; paint();
+    } catch (e) { console.warn('push', e); }
+  }
+  async function enable() {
+    if (busy) return; busy = true;
+    try {
+      /* iPhone chỉ cho hỏi quyền ngay lúc bấm, nên hỏi trước mọi việc khác */
+      if (await Notification.requestPermission() !== 'granted') { toast('Máy chưa cho phép thông báo'); }
+      else {
+        if (!key) key = (await call({ action: 'key' })).key;
+        const sw = await reg();
+        const sub = await sw.pushManager.getSubscription() || await sw.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) });
+        await save(sub); on = true; ready = true; toast('Đã bật thông báo');
+      }
+    } catch (e) { fail(e); }
+    busy = false; paint();
+  }
+  async function off() {
+    on = false;
+    if (!can) return;
+    try {
+      const sw = await navigator.serviceWorker.getRegistration(), sub = sw && await sw.pushManager.getSubscription();
+      if (!sub) return;
+      await sb.rpc('tm_push_drop', { p_endpoint: sub.endpoint });
+      await sub.unsubscribe();
+    } catch (e) { console.warn('push', e); }
+  }
+  function rows(row, sc) {
+    if (!can) return sc('Thông báo') + '<div class="cp">Máy này chưa nhận được. Trên iPhone, mở True Meal từ icon ngoài màn hình chính (iOS 16.4 trở lên).</div>';
+    if (Notification.permission === 'denied') return sc('Thông báo') + '<div class="cp">Đang bị chặn. Vào Cài đặt của điện thoại, tìm True Meal, bật Thông báo.</div>';
+    return sc('Thông báo') + row('psw', 'Nhận trên máy này', '<i class="tgl' + (on ? ' on' : '') + '"></i>') + (on ? row('pts', 'Gửi thử', '&rsaquo;') : '');
+  }
+  function bind() {
+    const a = document.getElementById('psw'), b = document.getElementById('pts');
+    if (a) a.onclick = async () => { if (on) { await off(); toast('Đã tắt thông báo'); vSettings(); } else enable(); };
+    if (b) b.onclick = () => call({ action: 'test' }).then(r => toast(r.sent ? 'Đã gửi, chờ vài giây' : 'Chưa gửi được, tắt rồi bật lại')).catch(fail);
+  }
+  /* gửi ngầm: lỗi thông báo không được làm hỏng việc lưu bữa */
+  const tell = body => { call(body).catch(e => console.warn('push', e)); };
+  new MutationObserver(card).observe(document.getElementById('app'), { childList: true });
+  return { check: check, off: off, rows: rows, bind: bind, tell: tell };
+})();
+
 (async function boot() {
   const sessP = sb.auth.getSession();
   if (!REDUCE) return runIntro(sessP);
