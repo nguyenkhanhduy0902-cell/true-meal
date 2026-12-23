@@ -424,6 +424,22 @@ body.wide .rl span{display:inline}
 .wnm .on{color:#1C1B19;font-weight:600}
 .wlg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:#6B665C;margin-top:10px}
 .wlg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+/* v20: thực đơn từ thư viện */
+.dgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.dgrid.five{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:10px}
+.dgrid button{height:44px;padding:0;border:1px solid #D9C9BB;border-radius:8px;background:transparent;font:inherit;font-size:14px;color:#1C1B19;cursor:pointer}
+.dgrid button.on{background:#A84A30;border-color:#A84A30;color:#fff}
+.dgrid button[disabled]{opacity:.35;cursor:default}
+.wrap.mb2{padding-bottom:290px}
+.mtl{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.mtl b{font-weight:400;font-size:28px}
+.mdy{border:1px solid #D9C9BB;border-radius:12px;padding:10px 12px;margin:8px 0 10px;font-size:14px}
+.mdy .hbar{margin:8px 0 6px}
+.mact{display:flex;gap:8px;margin-top:10px}
+.mact button{flex:1;min-height:44px;padding:0 8px;border:1px solid #A84A30;border-radius:8px;background:#A84A30;color:#fff;font:inherit;font-size:14px;cursor:pointer}
+.mact button.gh2{background:transparent;color:#A84A30}
+.mact button[disabled]{opacity:.5}
+.mdone{display:block;width:100%;text-align:left;margin-top:10px;padding:11px 0 4px;border:0;border-top:1px solid #E4D8CD;background:none;font:inherit;font-size:13px;color:#A84A30;cursor:pointer}
 /* v18, v19 */
 .mln{display:flex;justify-content:space-between;margin-top:8px}
 .mln button{border:0;background:none;font:inherit;font-size:14px;color:#A84A30;padding:12px 0;cursor:pointer}
@@ -804,7 +820,7 @@ async function goTab(t) {
   if (t === 'set') { S.target = S.me; vSettings(); refreshMe(); return; }
   const L = {
     log: [loadWeek, () => { S.view = 'home'; vHome(); }, () => S.meals],
-    menu: [() => loadMenu(S.me), () => { S.view = 'menu'; vMenu(); }, () => S.menu],
+    menu: [() => loadMenu(S.me), () => { S.view = 'menu'; vMenu(); }, () => [S.menu, S.tm]],
     goal: [() => loadGoal(S.me), () => { S.view = 'goal'; vGoalView(); }, () => S.adh]
   }[t];
   if (hasTab(t)) {
@@ -858,6 +874,7 @@ async function exitForm(reload) {
     loadWeek().catch(() => { });
     return openHistoryDay(S.hd);
   }
+  if (S.ret === 'menu') { S.ret = null; loadWeek().catch(() => { }); return openMenu(S.me); }
   try { if (reload) await loadWeek(); S.view = 'home'; vHome(); } catch (e) { fail(e); }
 }
 async function openHome(target) {
@@ -1039,7 +1056,12 @@ function foodNow(it) {
   const k = NORM(it.name);
   return S.foods.find(x => NORM(x.name) === k) || { name: it.name, p: it.p, c: it.c, f: it.f, has_macro: !it.nm };
 }
-async function openForm(m) {
+/* món trong thực đơn lấy lại số mới nhất của thư viện chung */
+const libNow = items => items.map(it => {
+  const k = NORM(it.name), x = it.old ? null : (S.foods || []).find(y => !y.owner_id && y.has_macro !== false && NORM(y.name) === k);
+  return x ? { name: x.name, p: Number(x.p) || 0, c: Number(x.c) || 0, f: Number(x.f) || 0, g: it.g, nm: false } : Object.assign({}, it);
+});
+async function openForm(m, pre) {
   S.foods = null; await Promise.all([ensureFoods(), loadPast(m ? m.id : null)]);
   /* PT đọc được món riêng của mọi khách, khi ghi cho mình thì bỏ ra */
   if (isOwn()) S.foods = S.foods.filter(x => !x.owner_id || x.owner_id === S.me.id);
@@ -1052,6 +1074,7 @@ async function openForm(m) {
     };
   } else {
     S.form = { id: null, name: '', other: false, time: hhmm(new Date()), items: [], q: '', pt: null, photos: [] };
+    if (pre) { S.form.name = pre.name; S.form.other = MEALS.indexOf(pre.name) < 0; S.form.items = libNow(pre.items); }
   }
   S.view = 'form'; window.scrollTo(0, 0); vForm();
 }
@@ -1859,6 +1882,12 @@ function bindWeek(W) {
 async function loadMenu(target) {
   const r = await sb.from('menu_items').select('*').eq('client_id', target.id).order('sort').order('created_at');
   if (r.error) throw r.error;
+  if (!isPt()) {
+    /* bữa hôm nay, để biết bữa nào trong thực đơn đã ghi */
+    const q = await sb.from('meals').select('*, meal_photos(*)').eq('client_id', target.id).eq('day', ds(new Date())).order('eaten_at');
+    if (q.error) throw q.error;
+    S.tm = q.data || [];
+  }
   S.menu = r.data || []; if (S.mdow == null) S.mdow = (new Date().getDay() + 6) % 7;
 }
 async function openMenu(target) {
@@ -1886,12 +1915,21 @@ function vMenu() {
     const m = part.match(/^(\d+(?:[.,]\d+)?\s*(?:kg|g|ml|l)?)\s+(.+)$/i);
     return '<div class="mf"><span>' + (j ? 'hoặc ' : '') + esc(m ? m[2] : part) + '</span>' + (m ? '<b>' + esc(m[1]) + '</b>' : '') + '</div>';
   }).join('');
+  const left = pt ? [] : (S.tm || []).slice();
   const rows = its.map(i => {
     const p = Number(i.p) || 0, c = Number(i.c) || 0, f = Number(i.f) || 0;
     const foods = (i.foods || '').split(/\n|,\s+/).map(x => x.trim()).filter(Boolean);
+    const list = hasItems(i) ? i.items.map(x => '<div class="mf"><span>' + esc(x.name) + '</span><b>' + fmtG(x.g) + 'g</b></div>').join('') : foods.map(food).join('');
+    let act = '';
+    if (!pt && dow === (new Date().getDay() + 6) % 7) {
+      /* bữa cùng tên đã có trong Nhật ký hôm nay thì coi là đã ghi, tránh ghi trùng */
+      const ix = left.findIndex(x => NORM(x.name) === NORM(i.name)), hit = ix > -1 ? left.splice(ix, 1)[0] : null;
+      act = hit ? '<button type="button" class="mdone" data-hit="' + hit.id + '">&#10003; Đã ghi vào Nhật ký lúc ' + hhmm(hit.eaten_at) + '. Bấm để sửa</button>'
+        : '<div class="mact"><button type="button" data-eat="' + i.id + '">Tôi đã ăn bữa này</button>' + (hasItems(i) ? '<button type="button" class="gh2" data-chg="' + i.id + '">Ăn khác gam</button>' : '') + '</div>';
+    }
     return '<div class="mb mcard" data-id="' + i.id + '"' + (pt ? ' style="cursor:pointer"' : '') + '><div class="mhd"><span>' + esc(i.name) + (pt && i.dow == null ? ' &middot; mọi ngày' : '') + '</span>' +
-      '<b>' + fmt(kc(p, c, f)) + '<small>kcal</small></b></div><div class="mbd">' + foods.map(food).join('') + '<button type="button" class="mtg" aria-expanded="false"><span>P ' + fmt(p) + 'g</span><span>C ' + fmt(c) + 'g</span><span>F ' + fmt(f) + 'g</span><i></i></button>' +
-      '<div class="mfull">' + pcf(p, c, f, false) + '</div></div></div>';
+      '<b>' + fmt(kc(p, c, f)) + '<small>kcal</small></b></div><div class="mbd">' + list + '<button type="button" class="mtg" aria-expanded="false"><span>P ' + fmt(p) + 'g</span><span>C ' + fmt(c) + 'g</span><span>F ' + fmt(f) + 'g</span><i></i></button>' +
+      '<div class="mfull">' + pcf(p, c, f, false) + '</div>' + act + '</div></div>';
   }).join('');
   const summary = '<div class="mtot"><div class="mhd"><span>Tổng ngày</span><b>' + fmt(kc(tot.p, tot.c, tot.f)) + '<small>kcal</small></b></div>' + pcf(tot.p, tot.c, tot.f, true) + '</div>';
   const head = pt ? ptHead('menu')
@@ -1907,12 +1945,158 @@ function vMenu() {
     bindPtHead();
     document.getElementById('addm').onclick = () => openMenuForm(null);
     $app.querySelectorAll('.mb').forEach(el => el.onclick = () => openMenuForm(S.menu.find(x => x.id === el.dataset.id)));
-  } else bindTabs();
+  } else {
+    bindTabs();
+    const item = id => S.menu.find(x => x.id === id);
+    $app.querySelectorAll('[data-eat]').forEach(b => b.onclick = () => eatMenu(item(b.dataset.eat), b));
+    $app.querySelectorAll('[data-chg]').forEach(b => b.onclick = () => { const i = item(b.dataset.chg); S.ret = 'menu'; S.day = ds(new Date()); S.target = S.me; openForm(null, { name: i.name, items: i.items }); });
+    $app.querySelectorAll('[data-hit]').forEach(b => b.onclick = async () => {
+      const m = S.tm.find(x => x.id === b.dataset.hit);
+      S.ret = 'menu'; S.day = ds(new Date()); S.target = S.me;
+      await signed((m.meal_photos || []).map(p => p.path)); openForm(m);
+    });
+  }
 }
-function openMenuForm(i) {
-  S.mf = i ? { id: i.id, name: i.name, foods: i.foods || '', p: i.p == null ? '' : i.p, c: i.c == null ? '' : i.c, f: i.f == null ? '' : i.f, dow: i.dow }
-    : { id: null, name: '', foods: '', p: '', c: '', f: '', dow: null };
-  vMenuForm();
+const hasItems = i => Array.isArray(i.items) && i.items.length > 0;
+/* khách bấm "Tôi đã ăn bữa này": chép nguyên bữa sang Nhật ký hôm nay */
+async function eatMenu(i, btn) {
+  btn.disabled = true; btn.textContent = 'Đang ghi...';
+  try {
+    let items;
+    if (hasItems(i)) { S.foods = null; await ensureFoods(); items = libNow(i.items); }
+    else {
+      const none = i.p == null && i.c == null && i.f == null;
+      items = [{ old: true, name: (i.foods || '').split(/\n/).map(x => x.trim()).filter(Boolean).join(', '), p: Number(i.p) || 0, c: Number(i.c) || 0, f: Number(i.f) || 0, nm: none }];
+    }
+    const x = sumItems(items), now = new Date();
+    const r = await sb.from('meals').insert({
+      client_id: S.me.id, day: ds(now), name: i.name, note: noteOf(items) || null, items: items, eaten_at: now.toISOString(),
+      est_p: x.n ? x.p : null, est_c: x.n ? x.c : null, est_f: x.n ? x.f : null
+    }).select('id').single();
+    if (r.error) throw r.error;
+    PUSH.tell({ action: 'meal', id: r.data.id });
+    toast('Đã ghi bữa ' + i.name.toLowerCase());
+  } catch (e) { fail(e); btn.disabled = false; btn.textContent = 'Tôi đã ăn bữa này'; return; }
+  try { await loadMenu(S.me); if (S.view === 'menu') vMenu(); } catch (e) { fail(e); }
+}
+/* ---------- PT: soạn bữa gợi ý từ thư viện ---------- */
+async function openMenuForm(i) {
+  /* bữa cũ gõ tay thì mở đúng form cũ */
+  if (i && !hasItems(i)) return openMenuText(i);
+  S.foods = null; await ensureFoods();
+  buildMenu({ id: i ? i.id : null, name: i ? i.name : '', dow: i ? i.dow : null, items: i ? i.items.map(x => Object.assign({}, x)) : [], was: !!i });
+}
+function buildMenu(m) {
+  S.mb = Object.assign({ q: '', other: !!m.name && MEALS.indexOf(m.name) < 0 }, m); window.scrollTo(0, 0); vMenuBuild();
+}
+function vMenuBuild() {
+  S.view = 'menuform';
+  const m = S.mb, y = window.scrollY, goal = Number(S.target.kcal_goal) || 0;
+  const day = [['', 'Mọi ngày']].concat(MD.map((l, i) => [String(i), l])).map(a => { const on = String(m.dow == null ? '' : m.dow) === a[0]; return '<button type="button" data-w="' + a[0] + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">' + a[1] + '</button>'; }).join('');
+  const meal = MEALS.concat('Khác').map(t => { const on = t === 'Khác' ? m.other : (!m.other && m.name === t); return '<button type="button" data-meal="' + t + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">' + t + '</button>'; }).join('');
+  const line = x => fmt(x.k) + ' kcal &middot; P ' + fmt(x.p) + ' &middot; C ' + fmt(x.c) + ' &middot; F ' + fmt(x.f);
+  $app.innerHTML = '<div class="wrap mb2" id="mbf"><div class="top"><span class="bk" id="cancel"><b>&lsaquo;</b>Quay lại</span><div style="font-size:14px">' + (m.id ? 'Sửa bữa' : 'Thêm bữa') + '</div></div>' +
+    '<div class="t">Thực đơn của ' + nm(S.target) + '</div><div class="dgrid">' + day + '</div><div class="dgrid five">' + meal + '</div>' +
+    (m.other ? '<input id="bN" class="box" style="margin-top:8px" aria-label="Tên bữa" placeholder="Tên bữa, ví dụ: Trước tập" value="' + esc(m.name) + '">' : '') +
+    '<input id="bQ" class="find" style="margin-top:14px" placeholder="Tìm món trong thư viện..." aria-label="Tìm món" autocomplete="off" value="' + esc(m.q) + '"><div id="bR"></div>' +
+    m.items.map((it, i) => '<div class="itm"><div class="r"><div class="n"><b>' + esc(it.name) + '</b><div class="m" id="bk' + i + '">' + line(itemMacro(it)) + '</div></div>' +
+      '<input class="gm" data-bg="' + i + '" type="number" step="any" inputmode="decimal" value="' + it.g + '" aria-label="Gam ' + esc(it.name) + '"><span class="m">g</span><button type="button" class="rm" data-bx="' + i + '" aria-label="Bỏ ' + esc(it.name) + '">&times;</button></div></div>').join('') +
+    '<div class="foot"><span class="lk" id="hand">Ghi tay cả bữa</span>' + (m.id ? '<span class="lk ac" id="del">Xóa bữa này</span>' : '') + '</div>' +
+    '</div><div class="bar tot"><div><div id="bT"></div><div class="mact" style="margin-top:0">' + (m.dow == null ? '' : '<button type="button" class="gh2" id="copy">Chép sang ngày khác</button>') + '<button type="button" id="save">Lưu</button></div></div></div>';
+  window.scrollTo(0, y);
+  const paint = () => {
+    const x = sumItems(m.items); let k = x.k;
+    /* các bữa khác cùng áp dụng cho ngày đang chọn */
+    S.menu.forEach(o => { if (o.id !== m.id && (o.dow == null || (m.dow != null && o.dow === m.dow))) k += kc(Number(o.p) || 0, Number(o.c) || 0, Number(o.f) || 0); });
+    const d = Math.round(goal - k);
+    document.getElementById('bT').innerHTML = '<div class="mtl"><b>' + fmt(x.k) + ' kcal</b><span>P ' + fmt(x.p) + ' &middot; C ' + fmt(x.c) + ' &middot; F ' + fmt(x.f) + '</span></div>' +
+      '<div class="mdy"><div class="mtl"><span>Cả ngày' + (m.dow == null ? '' : ' ' + MD[m.dow]) + '</span><span>' + fmt(k) + (goal ? ' / ' + fmt(goal) : '') + ' kcal</span></div>' +
+      (goal ? '<div class="hbar"><div style="width:' + Math.min(100, Math.round(k / goal * 100)) + '%"></div></div><div class="m">' + (d > 0 ? 'Còn thiếu ' + fmt(d) + ' kcal so với mục tiêu' : d < 0 ? 'Dư ' + fmt(-d) + ' kcal so với mục tiêu' : 'Vừa đúng mục tiêu') + '</div>' : '<div class="m">Khách này chưa đặt mục tiêu kcal</div>') + '</div>';
+  };
+  const res = () => {
+    const q = NORM(m.q.trim()), el = document.getElementById('bR');
+    const ms = q ? S.foods.filter(x => !x.owner_id && x.has_macro !== false && NORM(x.name).indexOf(q) > -1).slice(0, 8) : [];
+    el.innerHTML = !q ? '' : ms.length ? ms.map(x => '<div class="res" data-bf="' + x.id + '"><div class="n"><b>' + esc(x.name) + '</b><div class="m">100g: ' + MC.map(a => a[1] + ' ' + fmt(x[a[0]])).join(' &middot; ') + '</div></div><button type="button" class="pl" aria-label="Thêm ' + esc(x.name) + '">+</button></div>').join('')
+      : '<div class="none"><div>Thư viện chưa có món này</div><div class="m" style="margin-top:4px">Thêm ở Cài đặt, Thư viện món ăn, hoặc ghi tay cả bữa</div></div>';
+    el.querySelectorAll('[data-bf]').forEach(r => r.onclick = () => {
+      const x = S.foods.find(o => o.id === r.dataset.bf);
+      m.items.push({ name: x.name, p: Number(x.p) || 0, c: Number(x.c) || 0, f: Number(x.f) || 0, g: 100, nm: false }); m.q = ''; vMenuBuild();
+      const inp = $app.querySelector('[data-bg="' + (m.items.length - 1) + '"]'); inp.focus(); inp.select();
+    });
+  };
+  paint(); res();
+  document.getElementById('bQ').oninput = e => { m.q = e.target.value; res(); };
+  if (m.other) document.getElementById('bN').oninput = e => { m.name = e.target.value; };
+  $app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { m.dow = b.dataset.w === '' ? null : Number(b.dataset.w); vMenuBuild(); });
+  $app.querySelectorAll('[data-meal]').forEach(b => b.onclick = () => {
+    const t = b.dataset.meal; if (t === 'Khác') { if (!m.other) { m.other = true; m.name = ''; } } else { m.other = false; m.name = t; }
+    vMenuBuild(); if (t === 'Khác') document.getElementById('bN').focus();
+  });
+  $app.querySelectorAll('[data-bg]').forEach(inp => inp.oninput = () => { const i = Number(inp.dataset.bg); m.items[i].g = Number(inp.value) || 0; document.getElementById('bk' + i).innerHTML = line(itemMacro(m.items[i])); paint(); });
+  $app.querySelectorAll('[data-bx]').forEach(b => b.onclick = () => { m.items.splice(Number(b.dataset.bx), 1); vMenuBuild(); });
+  document.getElementById('cancel').onclick = () => { S.view = 'menu'; vMenu(); };
+  document.getElementById('hand').onclick = () => {
+    const x = sumItems(m.items), n = m.items.length;
+    openMenuText({ id: m.id, name: m.name, dow: m.dow, foods: menuText(m.items), p: n ? x.p : null, c: n ? x.c : null, f: n ? x.f : null, was: m.was });
+  };
+  document.getElementById('save').onclick = e => saveMenu([], e.target);
+  const cp = document.getElementById('copy'); if (cp) cp.onclick = copySheet;
+  if (m.id) document.getElementById('del').onclick = () => dropMenu(m.id);
+}
+const menuText = items => items.map(it => r1(it.g) + 'g ' + it.name).join('\n');
+function menuBad() {
+  const m = S.mb;
+  if (!m.name.trim()) return m.other ? 'Nhập tên bữa' : 'Chọn bữa nào trước';
+  if (!m.items.length) return 'Chưa có món nào';
+  if (m.items.some(it => !(it.g > 0))) return 'Có món chưa nhập gam';
+  return '';
+}
+/* lưu bữa đang soạn, kèm bản chép sang các ngày đã chọn */
+async function saveMenu(days, btn) {
+  const m = S.mb, bad = menuBad(); if (bad) { toast(bad); return false; }
+  btn.disabled = true;
+  try {
+    const x = sumItems(m.items), base = { name: m.name.trim(), foods: menuText(m.items), items: m.items, p: x.p, c: x.c, f: x.f };
+    const add = days.map((d, i) => Object.assign({ client_id: S.target.id, dow: d, sort: (S.menu.length + 1 + i) * 10 }, base));
+    if (m.id) { const r = await sb.from('menu_items').update(Object.assign({ dow: m.dow }, base)).eq('id', m.id); if (r.error) throw r.error; }
+    else add.unshift(Object.assign({ client_id: S.target.id, dow: m.dow, sort: S.menu.length * 10 }, base));
+    if (add.length) { const r = await sb.from('menu_items').insert(add); if (r.error) throw r.error; }
+    toast(days.length ? 'Đã lưu và chép sang ' + days.map(d => MD[d]).join(', ') : 'Đã lưu');
+    if (m.dow != null) S.mdow = m.dow;
+    await openMenu(S.target); return true;
+  } catch (e) {
+    btn.disabled = false;
+    if (/items/.test((e && e.message) || '')) toast('Chạy file tm_update_menu.sql trong Supabase trước'); else fail(e);
+    return false;
+  }
+}
+function copySheet() {
+  const m = S.mb, bad = menuBad(); if (bad) return toast(bad);
+  const n = NORM(m.name.trim()), pick = [];
+  const has = d => S.menu.some(o => o.id !== m.id && o.dow === d && NORM(o.name) === n), any = MD.some((l, d) => d !== m.dow && has(d));
+  const ov = document.createElement('div'); ov.className = 'ov';
+  const sh = document.createElement('div'); sh.className = 'sh';
+  sh.innerHTML = '<div><div class="wt" style="margin:8px 0 12px">Chép bữa ' + esc(m.name.toLowerCase()) + ' ' + MD[m.dow] + ' sang</div><div class="dgrid">' +
+    MD.map((l, d) => d === m.dow ? '' : '<button type="button" data-d2="' + d + '"' + (has(d) ? ' disabled' : '') + '>' + l + '</button>').join('') + '</div>' +
+    (any ? '<div class="m" style="margin-top:10px">Ngày mờ đã có bữa ' + esc(m.name.toLowerCase()) + '</div>' : '') +
+    '<div class="mact" style="margin-top:16px"><button type="button" class="gh2" id="cx">Huỷ</button><button type="button" id="cy" disabled>Lưu và chép</button></div></div>';
+  const close = () => { ov.remove(); sh.remove(); };
+  document.body.appendChild(ov); document.body.appendChild(sh);
+  const y = sh.querySelector('#cy'); ov.onclick = close; sh.querySelector('#cx').onclick = close;
+  sh.querySelectorAll('[data-d2]').forEach(b => b.onclick = () => {
+    const d = Number(b.dataset.d2), i = pick.indexOf(d); if (i > -1) pick.splice(i, 1); else pick.push(d);
+    b.classList.toggle('on', i < 0); y.disabled = !pick.length;
+  });
+  y.onclick = async () => { if (await saveMenu(pick.sort((a, b) => a - b), y)) close(); };
+}
+async function dropMenu(id) {
+  if (!confirm('Xóa bữa này khỏi thực đơn?')) return;
+  try { const r = await sb.from('menu_items').delete().eq('id', id); if (r.error) throw r.error; await openMenu(S.target); } catch (e) { fail(e); }
+}
+/* bữa gõ tay: dùng khi cần ghi kiểu "thịt hoặc cá", hoặc món không có trong thư viện */
+function openMenuText(i) {
+  S.mf = { id: i.id, name: i.name, foods: i.foods || '', p: i.p == null ? '' : i.p, c: i.c == null ? '' : i.c, f: i.f == null ? '' : i.f, dow: i.dow, was: !!i.was };
+  window.scrollTo(0, 0); vMenuForm();
 }
 function vMenuForm() {
   S.view = 'menuform';
@@ -1928,17 +2112,19 @@ function vMenuForm() {
     '<div><span class="ml">F</span><input id="mFt" class="in" type="number" step="any" inputmode="decimal" value="' + esc(m.f) + '"></div>' +
     '<div><span class="ml">Kcal</span><b id="mK"></b></div></div>' +
     '<div class="fl">Áp dụng cho</div><div class="chips" style="flex-wrap:wrap">' + chips + '</div>' +
-    (m.id ? '<div class="foot"><span></span><span class="lk ac" id="del">Xóa bữa này</span></div>' : '') +
+    '<div class="foot"><span class="lk" id="tolib">Soạn từ thư viện</span>' + (m.id ? '<span class="lk ac" id="del">Xóa bữa này</span>' : '') + '</div>' +
     '</div><div class="bar"><div><button class="bt" id="save">Lưu</button></div></div>';
   const calc = () => { const a = [g('mP'), g('mC'), g('mFt')]; document.getElementById('mK').textContent = a.every(v => v === '') ? '' : fmt(kc(Number(a[0]) || 0, Number(a[1]) || 0, Number(a[2]) || 0)); };
   calc(); ['mP', 'mC', 'mFt'].forEach(id => document.getElementById(id).oninput = calc);
   const keep = () => { m.name = g('mN'); m.foods = g('mF'); m.p = g('mP'); m.c = g('mC'); m.f = g('mFt'); };
   $app.querySelectorAll('[data-w]').forEach(el => el.onclick = () => { keep(); m.dow = el.dataset.w === '' ? null : Number(el.dataset.w); vMenuForm(); });
+  document.getElementById('tolib').onclick = async () => { keep(); S.foods = null; await ensureFoods(); buildMenu({ id: m.id, name: m.name.trim(), dow: m.dow, items: [], was: m.was }); };
   document.getElementById('cancel').onclick = () => { S.view = 'menu'; vMenu(); };
   document.getElementById('save').onclick = async () => {
     keep(); if (!m.name.trim()) { toast('Nhập tên bữa'); return; }
     try {
       const rec = { name: m.name.trim(), foods: m.foods.trim() || null, p: num(m.p), c: num(m.c), f: num(m.f), dow: m.dow };
+      if (m.was) rec.items = null;
       let r;
       if (m.id) r = await sb.from('menu_items').update(rec).eq('id', m.id);
       else { rec.client_id = S.target.id; rec.sort = S.menu.length * 10; r = await sb.from('menu_items').insert(rec); }
@@ -1946,10 +2132,7 @@ function vMenuForm() {
       await openMenu(S.target);
     } catch (e) { fail(e); }
   };
-  if (m.id) document.getElementById('del').onclick = async () => {
-    if (!confirm('Xóa bữa này khỏi thực đơn?')) return;
-    try { const r = await sb.from('menu_items').delete().eq('id', m.id); if (r.error) throw r.error; await openMenu(S.target); } catch (e) { fail(e); }
-  };
+  if (m.id) document.getElementById('del').onclick = () => dropMenu(m.id);
 }
 
 /* ---------- Cài đặt (khách) ---------- */
