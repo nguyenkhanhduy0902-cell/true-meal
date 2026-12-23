@@ -113,7 +113,7 @@ textarea.in{font-size:14px;color:#4A4741;line-height:1.45}
 #tb .in2{position:relative;max-width:480px;height:80px;margin:0 auto}
 #tb svg.bg{position:absolute;left:0;top:0;width:100%;height:80px;pointer-events:none}
 #tb .sf{height:env(safe-area-inset-bottom);background:#F8F0E9}
-#tb .tbb{position:absolute;top:24px;height:56px;width:25%;display:flex;align-items:center;justify-content:center;color:#6B665C;cursor:pointer;background:none;border:0;padding:0;margin:0;border-radius:0;font:inherit;transition:opacity .2s}
+#tb .tbb{position:absolute;top:24px;height:56px;display:flex;align-items:center;justify-content:center;color:#6B665C;cursor:pointer;background:none;border:0;padding:0;margin:0;border-radius:0;font:inherit;transition:opacity .2s}
 #tb .tbb svg{width:22px;height:22px;display:block;margin-top:2px}
 #tb .tbb.on{opacity:0;pointer-events:none;transition:none}
 #tb .cc{position:absolute;top:6px;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#1C1B19;color:#F8F0E9;display:flex;align-items:center;justify-content:center;pointer-events:none}
@@ -424,6 +424,37 @@ body.wide .rl span{display:inline}
 .wnm .on{color:#1C1B19;font-weight:600}
 .wlg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:#6B665C;margin-top:10px}
 .wlg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+/* v18 */
+.hero{border:1px solid #D9C9BB;border-radius:12px;padding:16px;margin:12px 0 6px}
+.hero .hl{font-size:14px;color:#6B665C}
+.hero .hn{font-size:64px;font-weight:300;line-height:1.1;letter-spacing:-.02em;color:#A84A30;white-space:nowrap}
+.hero .hn small{font-size:18px;font-weight:400;letter-spacing:0;color:#1C1B19;margin-left:6px}
+.hbar{height:8px;border-radius:4px;background:#E4D8CD;margin:10px 0 6px;overflow:hidden}
+.hbar div{height:8px;border-radius:4px;background:#A84A30}
+.hm3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #D9C9BB;font-size:13px}
+.hm3 b{display:block;font-weight:400;font-size:24px}
+.hm3 span{font-size:12px;color:#6B665C}
+.rpt{border:1px solid #D9C9BB;border-radius:12px;padding:14px;margin-top:12px}
+.rpt b{font-weight:500;font-size:15px}
+.rpt .m{margin-top:5px;line-height:1.45}
+.rpt .bt2{margin-top:12px}
+.sgh{font-size:14px;font-weight:500;margin:18px 0 2px}
+.qg{display:none;gap:6px;margin-top:10px}
+.itm.act .qg{display:flex}
+.qg button{flex:1;height:44px;padding:0;border:1px solid #D9C9BB;border-radius:22px;background:transparent;font:inherit;font-size:13px;color:#1C1B19;cursor:pointer}
+.wnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;text-align:center;font-size:15px}
+.wnav button{width:44px;height:44px;border:1px solid #A84A30;border-radius:8px;background:none;color:#A84A30;font:inherit;font-size:20px;line-height:1;cursor:pointer}
+.wnav button[disabled]{opacity:.3;cursor:default}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #E4D8CD;font-size:14px}
+.kv>div:last-child{text-align:right}
+.gfold em{font-style:normal;margin-left:auto;margin-right:12px}
+.pch{display:block;width:100%}
+.pch text{font-size:12px;fill:#1C1B19}
+.pch .g{fill:#6B665C}
+.wch .st{fill:#F8F0E9;stroke:#A84A30;stroke-width:2}
+.lic{display:flex;align-items:center;gap:12px}
+.ln2 .lic svg{width:22px;height:22px;color:#A84A30;flex:none}
+.ln2 span.lic{color:#1C1B19;font-size:15px;text-align:left}
 .wdt{font-size:12px;line-height:1.5;border-top:.5px solid #E4D8CD;margin:10px 0 8px;padding-top:8px;min-height:44px}
 </style>
 </head>
@@ -588,7 +619,7 @@ const isDesk = () => matchMedia('(min-width:1024px)').matches;
 function slot(k, bar) { return '<i id="tbslot" data-t="' + k + '" data-bar="' + bar + '" hidden></i>'; }
 function tabbar(a) {
   if (!isPt()) return slot(a, 1);
-  if (a === 'lib') return slot('plib', 1);
+  if (a === 'lib') return slot('pset', 1);
   if (a === 'set') return slot('pset', 1);
   if (a === 'clients' || a === 'wait') return slot(a, 1);
   return slot('clients', 0);
@@ -597,7 +628,7 @@ function bindTabs() { }
 
 /* thanh tab đáy cố định (khuyết cong, nút tròn trượt), nằm ngoài #app nên không bị vẽ lại khi đổi màn */
 const TBN = ['log', 'menu', 'goal', 'set'];
-const PTN = ['clients', 'wait', 'plib', 'pset'];
+const PTN = ['clients', 'wait', 'pset'];
 const navKeys = () => isPt() ? PTN : TBN;
 const TBL = { clients: 'Khách', wait: 'Nhật ký', plib: 'Thư viện', pset: 'Cài đặt', log: 'Nhật ký', menu: 'Thực đơn', goal: 'Mục tiêu', set: 'Cài đặt' };
 const TBI = {
@@ -615,7 +646,7 @@ const TB = (() => {
   const el = document.getElementById('tb');
   let keys = TBN;
   const html = () => '<div class="in2"><svg class="bg" aria-hidden="true"><path id="tbf" fill="#F8F0E9"/><path id="tbs" fill="none" stroke="#E4D8CD" stroke-width=".75"/></svg>' +
-    keys.map((k, i) => '<button class="tbb" data-t="' + k + '" aria-label="' + TBL[k] + '" style="left:' + (i * 25) + '%">' + TBI[k] + '</button>').join('') +
+    keys.map((k, i) => '<button class="tbb" data-t="' + k + '" aria-label="' + TBL[k] + '" style="width:' + (100 / keys.length) + '%;left:' + (i * 100 / keys.length) + '%">' + TBI[k] + '</button>').join('') +
     '<div class="cc" id="tbc"></div><div class="lb" id="tbl"></div></div><div class="sf"></div>';
   let box, pf, ps, cc, lb, btns;
   function build() {
@@ -626,13 +657,13 @@ const TB = (() => {
   }
   let cx = 0, cur = null, raf = 0;
   const W = () => box.clientWidth || 320;
-  const centre = t => W() * (keys.indexOf(t) + .5) / 4;
+  const centre = t => W() * (keys.indexOf(t) + .5) / keys.length;
   function draw(x) {
     cx = x; const w = W(), T = 24, B = T + 26;
     const top = 'M0 ' + T + ' H' + (x - 38) + ' C' + (x - 20) + ' ' + T + ' ' + (x - 26) + ' ' + B + ' ' + x + ' ' + B +
       ' C' + (x + 26) + ' ' + B + ' ' + (x + 20) + ' ' + T + ' ' + (x + 38) + ' ' + T + ' H' + w;
     pf.setAttribute('d', top + ' V80 H0 Z'); ps.setAttribute('d', top);
-    cc.style.left = x + 'px'; lb.style.width = (w / 4) + 'px'; lb.style.left = (x - w / 8) + 'px';
+    cc.style.left = x + 'px'; lb.style.width = (w / keys.length) + 'px'; lb.style.left = (x - w / keys.length / 2) + 'px';
   }
   function set(t, anim) {
     cur = t; cc.innerHTML = TBI[t]; lb.textContent = TBL[t];
@@ -758,11 +789,10 @@ async function goTab(t) {
     window.scrollTo(0, 0);
     if (t === 'clients') return openPtList();
     if (t === 'wait') return openWait();
-    if (t === 'plib') return openLibrary();
     return vSettings();
   }
   if (S.tab === t && S.view === TROOT[t]) return;
-  S.tab = t; window.scrollTo(0, 0);
+  S.tab = t; window.scrollTo(0, 0); if (t === 'goal') S.wkOff = 0;
   if (t === 'set') { S.target = S.me; vSettings(); refreshMe(); return; }
   const L = {
     log: [loadWeek, () => { S.view = 'home'; vHome(); }, () => S.meals],
@@ -839,6 +869,19 @@ function ringBlock(tot, t) {
   return '<div class="rg">' + ring('rg-k', 'Kcal', tot.k, t.kcal_goal, 92, 8) + '<div class="rg-m">' +
     ring('rg-s', 'P', tot.p, t.p_goal, 52, 5) + ring('rg-s', 'C', tot.c, t.c_goal, 52, 5) + ring('rg-s', 'F', tot.f, t.f_goal, 52, 5) + '</div></div>';
 }
+/* số còn lại trong ngày, dùng cho khách; chưa có mục tiêu kcal thì hiện vòng như cũ */
+function heroBlock(tot, t, today) {
+  const goal = Number(t.kcal_goal) || 0; if (!goal) return ringBlock(tot, t);
+  const left = Math.round(goal - tot.k), over = left < 0;
+  const lab = over ? (today ? 'Hôm nay đã ăn dư' : 'Ngày này ăn dư') : (today ? 'Hôm nay còn ăn được' : 'Ngày này còn thiếu');
+  const mac = MC.map(a => {
+    const gl = Number(t[a[0] + '_goal']) || 0, d = Math.round(gl - tot[a[0]]);
+    return '<div>' + a[1] + (gl ? (d < 0 ? ' dư' : ' còn') : '') + '<b>' + fmt(gl ? Math.abs(d) : tot[a[0]]) + 'g</b><span>' + fmt(tot[a[0]]) + (gl ? ' / ' + fmt(gl) : ' đã ăn') + '</span></div>';
+  }).join('');
+  return '<div class="hero"><div class="hl">' + lab + '</div><div class="hn">' + fmt(Math.abs(left)) + '<small>kcal</small></div>' +
+    '<div class="hbar"><div style="width:' + Math.min(100, Math.round(tot.k / goal * 100)) + '%"></div></div>' +
+    '<div class="m">Đã ăn ' + fmt(tot.k) + ' / ' + fmt(goal) + '</div><div class="hm3">' + mac + '</div></div>';
+}
 function vHome() {
   S.ret = null;
   const t = S.target, d = parse(S.day), ws = weekStart(S.day), pt = isPt();
@@ -847,7 +890,6 @@ function vHome() {
   dm.forEach(m => { const e = eff(m); if (e) { tot.k += e.k; tot.p += e.p; tot.c += e.c; tot.f += e.f; } if (!m.pt_confirmed_at) un++; });
   let strip = '';
   for (let i = 0; i < 7; i++) { const x = addDays(ws, i), s = ds(x); strip += '<span data-d="' + s + '" class="' + (s === S.day ? 'on' : '') + '">' + WD[x.getDay()] + '</span>'; }
-  const cell = (l, v, goal, u) => '<div><span>' + l + '</span><b>' + fmt(v) + '</b><em>/ ' + fmt(goal) + u + '</em></div>';
   const rows = dm.map(m => {
     const ph = (m.meal_photos || []).slice().sort((a, b) => a.created_at < b.created_at ? -1 : 1)[0];
     const img = ph && urlCache[ph.path] ? '<img src="' + urlCache[ph.path] + '" alt="">' : (ph ? 'Ảnh' : '');
@@ -864,8 +906,6 @@ function vHome() {
     '<div><span class="ar" id="prev">&lsaquo;</span><span class="ar" id="next">&rsaquo;</span></div></div>' +
     '<div class="d">' + strip + '</div>';
   const unl = dm.length && un ? '<div class="m" style="margin-bottom:2px">' + un + ' bữa chưa chốt</div>' : '<div style="height:4px"></div>';
-  const cells = cell('Kcal', tot.k, t.kcal_goal, '') + cell('P', tot.p, t.p_goal, ' g') + cell('C', tot.c, t.c_goal, ' g') + cell('F', tot.f, t.f_goal, ' g');
-  const z = tot.k === 0 ? ' z' : '';
   const addBtn = pt ? '' : '<button class="bt" id="add" style="margin-top:18px">Thêm bữa</button>';
   const scroll = $app.querySelector('.pa') ? $app.querySelector('.pa').scrollTop : 0;
   let sel = null;
@@ -885,11 +925,11 @@ function vHome() {
       }
       week = '<div class="sec" style="margin:30px 0 12px">Tuần này</div><div class="dy7">' + lab + dots + '</div><div class="lg"><span><i class="dt on"></i> đúng</span><span><i class="dt off"></i> lệch</span><span>– chưa ghi</span></div>';
     }
-    $app.innerHTML = '<div class="dk cli"><div class="pa">' + dateRow + '<div class="big4' + z + '">' + cells + '</div>' + week + '</div>' +
+    $app.innerHTML = '<div class="dk cli"><div class="pa">' + dateRow + heroBlock(tot, t, isToday) + week + '</div>' +
       '<div class="pb"><div><div class="k">Bữa ăn</div><div class="t">' + (dm.length ? dm.length + ' bữa' + (isToday ? ' hôm nay' : '') : 'Chưa ghi') + '</div>' + unl + (dm.length ? rows : empty) + addBtn + '</div></div></div>' + tabbar('log');
   } else {
     $app.innerHTML = '<div class="wrap' + (pt ? '' : ' tbp') + '">' + (pt ? ptHead('log') : brandH()) + dateRow +
-      ringBlock(tot, t) + unl + (dm.length ? rows : empty) + addBtn + '</div>' + tabbar('log');
+      (pt ? ringBlock(tot, t) : heroBlock(tot, t, isToday)) + unl + (dm.length ? rows : empty) + addBtn + '</div>' + tabbar('log');
   }
   if ($app.querySelector('.pa')) $app.querySelector('.pa').scrollTop = scroll;
   if (sel) {
@@ -930,8 +970,64 @@ function itemsFrom(m) {
   if (!m.note && none) return [];
   return [{ old: true, name: m.note || '', p: Number(m.est_p) || 0, c: Number(m.est_c) || 0, f: Number(m.est_f) || 0, nm: none }];
 }
+/* các bữa 60 ngày gần đây của người đang ghi, dùng để gợi ý món và nhớ số gam; lỗi thì chỉ mất gợi ý */
+async function loadPast(selfId) {
+  S.past = []; S.lastG = {};
+  try {
+    const r = await sb.from('meals').select('id,name,day,eaten_at,items').eq('client_id', S.target.id)
+      .gte('day', ds(addDays(new Date(), -60))).order('eaten_at', { ascending: false }).limit(300);
+    if (r.error) throw r.error;
+    S.past = (r.data || []).filter(x => x.id !== selfId && Array.isArray(x.items) && x.items.some(it => !it.old));
+    S.past.forEach(x => x.items.forEach(it => { const k = NORM(it.name); if (!it.old && it.g > 0 && !S.lastG[k]) S.lastG[k] = Number(it.g); }));
+  } catch (e) { console.warn('past', e); }
+}
+/* bữa cùng tên gần nhất trước ngày đang ghi */
+function pastMeal() {
+  const n = NORM(S.form.name.trim()); if (!n) return null;
+  return S.past.filter(x => x.day < S.day && NORM(x.name) === n)[0] || null;
+}
+/* món đã ăn từ 2 lần trở lên ở bữa này (chưa chọn bữa thì tính mọi bữa) */
+function oftenFoods() {
+  const n = NORM(S.form.name.trim()), has = S.form.items.map(it => NORM(it.name)), m = {};
+  S.past.forEach(x => {
+    if (n && NORM(x.name) !== n) return;
+    const seen = {};
+    x.items.forEach(it => {
+      const k = NORM(it.name); if (it.old || seen[k] || has.indexOf(k) > -1) return;
+      seen[k] = 1; (m[k] || (m[k] = { it: it, n: 0 })).n++;
+    });
+  });
+  return Object.values(m).filter(o => o.n > 1).sort((a, b) => b.n - a.n).slice(0, 5).map(o => o.it);
+}
+function renderSug() {
+  const f = S.form, el = document.getElementById('sug'); if (!el) return;
+  if (f.q.trim()) { el.innerHTML = ''; return; }
+  let h = '';
+  const pm = f.items.length ? null : pastMeal();
+  if (pm) {
+    const x = sumItems(pm.items), when = pm.day === ds(addDays(parse(S.day), -1)) ? (S.day === ds(new Date()) ? 'hôm qua' : 'hôm trước') : dm2(parse(pm.day));
+    h += '<div class="rpt"><b>Bữa ' + esc(pm.name.toLowerCase()) + ' ' + when + '</b><div class="m">' + esc(noteOf(pm.items)) + '</div>' +
+      '<div class="m">' + fmt(x.k) + ' kcal &middot; P ' + fmt(x.p) + ' &middot; C ' + fmt(x.c) + ' &middot; F ' + fmt(x.f) + '</div><button type="button" class="bt2 ac2" id="again">Ăn lại y vậy</button></div>';
+  }
+  const of = oftenFoods().map(it => foodNow(it));
+  if (of.length) h += '<div class="sgh">Món hay ăn' + (f.name.trim() ? ' bữa ' + esc(f.name.trim().toLowerCase()) : '') + '</div>' + of.map((x, i) => {
+    const gr = S.lastG[NORM(x.name)] || 100, y = itemMacro({ p: x.p, c: x.c, f: x.f, g: gr });
+    return '<div class="res" data-of="' + i + '"><div class="n"><b>' + esc(x.name) + '</b><div class="m">Lần trước ' + fmtG(gr) + 'g' + (x.has_macro === false ? '' : ' &middot; ' + fmt(y.k) + ' kcal') + '</div></div>' +
+      '<button type="button" class="pl" aria-label="Thêm ' + esc(x.name) + '">+</button></div>';
+  }).join('');
+  el.innerHTML = h;
+  const a = document.getElementById('again');
+  if (a) a.onclick = () => { syncForm(); f.items = pm.items.map(it => Object.assign({}, it)); f.act = -1; vForm(); };
+  el.querySelectorAll('[data-of]').forEach(r => r.onclick = () => addFood(of[Number(r.dataset.of)]));
+}
+const fmtG = n => r1(n).toLocaleString('vi-VN');
+/* số P C F lấy theo thư viện hiện tại, món đã xoá thì dùng số cũ trong bữa */
+function foodNow(it) {
+  const k = NORM(it.name);
+  return S.foods.find(x => NORM(x.name) === k) || { name: it.name, p: it.p, c: it.c, f: it.f, has_macro: !it.nm };
+}
 async function openForm(m) {
-  S.foods = null; await ensureFoods();
+  S.foods = null; await Promise.all([ensureFoods(), loadPast(m ? m.id : null)]);
   if (m) {
     S.form = {
       id: m.id, name: m.name, other: MEALS.indexOf(m.name) < 0, time: hhmm(m.eaten_at), items: itemsFrom(m), q: '',
@@ -970,13 +1066,15 @@ function paintTot() {
   document.getElementById('save').onclick = saveMeal;
 }
 function itemHtml(it, i) {
-  const x = itemMacro(it);
+  const x = itemMacro(it), lg = it.old ? 0 : S.lastG[NORM(it.name)];
   const del = '<button class="rm" data-rm2="' + i + '" aria-label="Bỏ món">&times;</button>';
   if (it.old) return '<div class="itm"><div class="r"><div class="n"><span class="m">Đã ghi trước đó</span><div>' + esc(it.name || 'Chỉ có macro') + '</div></div>' + del + '</div>' +
     (it.nm ? '<div class="m" style="margin-top:4px">Chưa có số</div>' : mLine(x)) + '</div>';
-  return '<div class="itm"><div class="r"><div class="n"><b>' + esc(it.name) + '</b><div class="m" id="ik' + i + '">' + (it.nm ? 'Chưa có số, PT sẽ chốt' : fmt(x.k) + ' kcal') + '</div></div>' +
+  return '<div class="itm' + (S.form.act === i ? ' act' : '') + '" data-it="' + i + '"><div class="r"><div class="n"><b>' + esc(it.name) + '</b><div class="m" id="ik' + i + '">' + (it.nm ? 'Chưa có số, PT sẽ chốt' : fmt(x.k) + ' kcal') + '</div></div>' +
     '<input class="gm" data-g="' + i + '" type="number" step="any" inputmode="decimal" value="' + it.g + '" aria-label="Gam ' + esc(it.name) + '"><span class="m">g</span>' + del + '</div>' +
-    (it.nm ? '' : '<div id="il' + i + '">' + mLine(x) + '</div>') + '</div>';
+    (it.nm ? '' : '<div id="il' + i + '">' + mLine(x) + '</div>') +
+    (lg ? '<div class="m" style="margin-top:6px">Lần trước bạn ăn ' + fmtG(lg) + 'g</div>' : '') +
+    '<div class="qg">' + [['-10', '-10g'], ['10', '+10g'], ['x0.5', 'x 0,5'], ['x1.5', 'x 1,5']].map(q => '<button type="button" data-qg="' + q[0] + '">' + q[1] + '</button>').join('') + '</div></div>';
 }
 function renderRes() {
   const f = S.form, el = document.getElementById('res'); if (!el) return;
@@ -992,15 +1090,18 @@ function renderRes() {
       h = '<div class="none"><div>Thư viện chưa có món này</div><button class="bt2 ac2" id="hand">Ghi tay món này</button></div>';
     }
   }
-  el.innerHTML = h;
+  el.innerHTML = h; renderSug();
   el.querySelectorAll('[data-fid]').forEach(r => r.onclick = () => addFood(S.foods.find(x => x.id === r.dataset.fid)));
   const hb = document.getElementById('hand'); if (hb) hb.onclick = handWrite;
 }
 function addFood(x) {
   if (!x) return;
   syncForm(); const f = S.form;
-  f.items.push({ name: x.name, p: Number(x.p) || 0, c: Number(x.c) || 0, f: Number(x.f) || 0, g: 100, nm: x.has_macro === false });
-  f.q = ''; vForm();
+  const lg = S.lastG[NORM(x.name)];
+  f.items.push({ name: x.name, p: Number(x.p) || 0, c: Number(x.c) || 0, f: Number(x.f) || 0, g: lg || 100, nm: x.has_macro === false });
+  f.act = f.items.length - 1; f.q = ''; vForm();
+  /* đã nhớ gam lần trước thì không bật bàn phím */
+  if (lg) return;
   const inp = document.querySelector('[data-g="' + (f.items.length - 1) + '"]');
   if (inp) { inp.focus(); inp.select(); }
 }
@@ -1019,7 +1120,7 @@ function vForm() {
   $app.innerHTML = '<div class="wrap mf2" id="mform">' +
     '<div class="top"><span class="bk" id="cancel"><b>&lsaquo;</b>Quay lại</span><div style="font-size:14px">' + (f.id ? 'Sửa bữa' : 'Thêm bữa') + '</div></div>' +
     stepHtml(1, 'Bữa nào?', chips, !named, named) +
-    stepHtml(2, 'Ăn gì?', '<input id="fQ" class="find" placeholder="Tìm món..." aria-label="Tìm món" autocomplete="off" value="' + esc(f.q) + '"><div id="res"></div><div id="its">' + f.items.map(itemHtml).join('') + '</div>', named, false) +
+    stepHtml(2, 'Ăn gì?', '<input id="fQ" class="find" placeholder="Tìm món..." aria-label="Tìm món" autocomplete="off" value="' + esc(f.q) + '"><div id="res"></div><div id="its">' + f.items.map(itemHtml).join('') + '</div><div id="sug"></div>', named, false) +
     stepHtml(3, 'Ảnh và giờ', '<div class="two"><button class="opt" id="slot">+ Ảnh</button><input id="fTime" type="time" class="opt" aria-label="Giờ ăn" value="' + esc(f.time) + '"></div>' + photos, false, false) +
     ptBlock + (f.id ? '<div class="foot"><span></span><span class="lk ac" id="del">Xóa bữa</span></div>' : '') +
     '</div><div class="bar tot"><div id="tot"></div></div>';
@@ -1031,14 +1132,23 @@ function vForm() {
     vForm();
     if (t === 'Khác') document.getElementById('fName').focus();
   });
-  if (f.other) document.getElementById('fName').oninput = e => { f.name = e.target.value; paintTot(); };
+  if (f.other) document.getElementById('fName').oninput = e => { f.name = e.target.value; paintTot(); renderSug(); };
   document.getElementById('fQ').oninput = e => { f.q = e.target.value; renderRes(); };
   $app.querySelectorAll('[data-g]').forEach(inp => inp.oninput = () => {
     const i = Number(inp.dataset.g), it = f.items[i]; it.g = Number(inp.value) || 0;
     if (!it.nm) { const x = itemMacro(it); document.getElementById('ik' + i).textContent = fmt(x.k) + ' kcal'; document.getElementById('il' + i).innerHTML = mLine(x); }
     paintTot();
   });
-  $app.querySelectorAll('[data-rm2]').forEach(b => b.onclick = () => { syncForm(); f.items.splice(Number(b.dataset.rm2), 1); vForm(); });
+  $app.querySelectorAll('[data-it]').forEach(el => {
+    const i = Number(el.dataset.it), inp = el.querySelector('[data-g]');
+    el.onclick = () => { f.act = i; $app.querySelectorAll('[data-it]').forEach(o => o.classList.toggle('act', o === el)); };
+    inp.onfocus = el.onclick;
+    el.querySelectorAll('[data-qg]').forEach(b => b.onclick = () => {
+      const q = b.dataset.qg, v = Number(inp.value) || 0;
+      inp.value = Math.max(1, Math.round(q[0] === 'x' ? v * Number(q.slice(1)) : v + Number(q))); inp.oninput();
+    });
+  });
+  $app.querySelectorAll('[data-rm2]').forEach(b => b.onclick = e => { e.stopPropagation(); syncForm(); f.items.splice(Number(b.dataset.rm2), 1); f.act = -1; vForm(); });
   $app.querySelectorAll('.x').forEach(el => el.onclick = () => { syncForm(); const p = f.photos[Number(el.dataset.rm)]; if (p.id) p.removed = true; else f.photos.splice(Number(el.dataset.rm), 1); vForm(); });
   document.getElementById('slot').onclick = openSheet;
   document.getElementById('cancel').onclick = () => exitForm(false);
@@ -1258,7 +1368,7 @@ async function ptWarm() {
     await Promise.all([
       quiet(sb.from('meals').select('*, meal_photos(*)').eq('client_id', id).gte('day', ds(ws)).lte('day', ds(addDays(ws, 6))).order('eaten_at').then(r => r)),
       quiet(sb.from('menu_items').select('*').eq('client_id', id).order('sort').order('created_at').then(r => r)),
-      quiet(sb.from('meals').select('day,pt_confirmed_at,est_p,est_c,est_f,pt_p,pt_c,pt_f').eq('client_id', id).gte('day', ds(ws)).lte('day', ds(addDays(ws, 6))).then(r => r))
+      quiet(goalQ(id, goalFrom(0)).then(r => r)), quiet(firstQ(id).then(r => r)), quiet(wlogQ(id, addDays(ws, -21)).then(r => r))
     ]);
   }
 }
@@ -1551,43 +1661,92 @@ async function openWeightHistory() {
     S.wlog = r.data || []; S.view = 'whist'; window.scrollTo(0, 0); vWeightHistory();
   } catch (e) { fail(e); S.view = 'goal'; vGoalView(); }
 }
-function weightChart(logs, target) {
-  const xs = logs.map(l => parse(l.day).getTime()), ys = logs.map(l => Number(l.kg));
-  const lo = Math.min(target, ...ys), hi = Math.max(target, ...ys), sp = hi - lo || 1, x0 = xs[0], xw = xs[xs.length - 1] - x0;
-  const X = v => xw ? 22 + (v - x0) / xw * 256 : 150, Y = v => 24 + (hi - v) / sp * 90;
-  const pts = logs.map((l, i) => [X(xs[i]), Y(ys[i])]), last = pts.length - 1;
+/* start: cân lúc đầu PT nhập, không có ngày nên vẽ chấm rỗng ở đầu đường */
+function weightChart(logs, target, start) {
+  const xs = logs.map(l => parse(l.day).getTime()), ys = logs.map(l => Number(l.kg)), has = start != null, all = has ? [start].concat(ys) : ys;
+  const lo = Math.min(target, ...all), hi = Math.max(target, ...all), sp = hi - lo || 1, x0 = xs[0], xw = xs[xs.length - 1] - x0;
+  const L = has ? 84 : 30, X = v => xw ? L + (v - x0) / xw * (268 - L) : (has ? 236 : 150), Y = v => 26 + (hi - v) / sp * 86;
+  const pts = logs.map((l, i) => [X(xs[i]), Y(ys[i])]), last = pts.length - 1, line = has ? [[30, Y(start)]].concat(pts) : pts;
   const tx = (x, y, v, a) => '<text x="' + x + '" y="' + y + '" text-anchor="' + (a || 'middle') + '">' + v + '</text>';
-  return '<svg class="wch" viewBox="0 0 300 154"><line x1="10" x2="290" y1="' + Y(target) + '" y2="' + Y(target) + '"/>' +
-    tx(290, Y(target) > 100 ? Y(target) - 5 : Y(target) + 13, 'Đích ' + kgf(target), 'end') +
-    '<polyline points="' + pts.map(q => q.join(',')).join(' ') + '"/>' + pts.map((q, i) => '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + (i === last ? 5 : 3) + '"/>').join('') +
-    (last ? tx(pts[0][0], pts[0][1] - 9, kgf(ys[0])) + tx(pts[0][0], 148, dm2(parse(logs[0].day))) : '') +
+  const yt = Y(target), left = Math.abs(pts[last][1] - yt) < 34;
+  const first = has ? [30, Y(start), kgf(start), 'Lúc đầu'] : last ? [pts[0][0], pts[0][1], kgf(ys[0]), dm2(parse(logs[0].day))] : null;
+  return '<svg class="wch" viewBox="0 0 300 154" role="img" aria-label="Biểu đồ cân nặng"><line x1="10" x2="290" y1="' + yt + '" y2="' + yt + '"/>' +
+    tx(left ? 10 : 290, yt > 60 ? (first && left && Math.abs(first[1] - yt) < 24 ? yt + 13 : yt - 6) : yt + 14, 'Đích ' + kgf(target), left ? 'start' : 'end') +
+    '<polyline points="' + line.map(q => q.join(',')).join(' ') + '"/>' + (has ? '<circle class="st" cx="30" cy="' + Y(start) + '" r="4"/>' : '') +
+    pts.map((q, i) => '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + (i === last ? 5 : 3) + '"/>').join('') +
+    (first ? tx(first[0], first[1] - 10, first[2]) + tx(first[0], 148, first[3]) : '') +
     tx(pts[last][0], pts[last][1] - 10, kgf(ys[last])) + tx(pts[last][0], 148, dm2(parse(logs[last].day))) + '</svg>';
 }
 function vWeightHistory() {
   const t = S.target, w = weightInfo(t), logs = S.wlog, ch = w.n - w.a;
-  const days = logs.length > 1 ? Math.round((parse(logs[logs.length - 1].day) - parse(logs[0].day)) / 864e5) : 0;
+  /* lần cân đầu đúng bằng cân lúc đầu thì không thêm mốc trùng */
+  const start = logs.length && Number(logs[0].kg) === w.a ? null : w.a;
   const stat = (l, v) => '<div><span>' + l + '</span><b>' + v + '</b></div>';
   const rows = logs.map((l, i) => {
-    const d = i ? Math.round((Number(l.kg) - Number(logs[i - 1].kg)) * 10) / 10 : 0;
-    return '<div class="wl"><span>' + dm2(parse(l.day)) + '</span><span>' + kgf(l.kg) + ' kg' + (i ? ' <em>' + (d > 0 ? '+' : d < 0 ? '−' : '') + kgf(Math.abs(d)) + '</em>' : '') + '</span></div>';
-  }).reverse().join('');
+    const prev = i ? Number(logs[i - 1].kg) : start;
+    const d = prev == null ? 0 : Math.round((Number(l.kg) - prev) * 10) / 10;
+    return '<div class="wl"><span>' + dm2(parse(l.day)) + '</span><span>' + kgf(l.kg) + ' kg' + (prev != null ? ' <em>' + (d > 0 ? '+' : d < 0 ? '−' : '') + kgf(Math.abs(d)) + '</em>' : '') + '</span></div>';
+  }).reverse().join('') + (start != null ? '<div class="wl"><span>Lúc đầu</span><span>' + kgf(start) + ' kg</span></div>' : '');
   $app.innerHTML = shell('<div class="bk" id="wback"><b>&lsaquo;</b>Quay lại</div><div class="wt" style="margin:10px 0">Lịch sử cân nặng</div>' +
-    '<div class="wst">' + stat(ch > 0 ? 'Đã tăng' : 'Đã giảm', kgf(Math.abs(ch)) + ' kg') + stat('Còn lại', kgf(w.left) + ' kg') + stat('Theo dõi', days < 14 ? days + ' ngày' : Math.round(days / 7) + ' tuần') + '</div>' +
-    (logs.length ? weightChart(logs, w.b) + rows : '<div class="empty"><div>Chưa có lần cân nào</div><div class="m">Bấm Cập nhật để lưu lần đầu</div></div>'), 'goal');
+    '<div class="wst">' + stat(ch > 0 ? 'Đã tăng' : 'Đã giảm', kgf(Math.abs(ch)) + ' kg') + stat('Còn lại', kgf(w.left) + ' kg') + stat('Lần cân', logs.length) + '</div>' +
+    (logs.length ? weightChart(logs, w.b, start) + rows : '<div class="empty"><div>Chưa có lần cân nào</div><div class="m">Bấm Cập nhật để lưu lần đầu</div></div>'), 'goal');
   document.getElementById('wback').onclick = () => { S.view = 'goal'; vGoalView(); };
   bindTabs();
 }
 
 /* ---------- Mục tiêu (khách) / Theo dõi (PT) ---------- */
+/* tải tuần này và ít nhất 4 tuần trước; lùi xa hơn thì tải thêm */
+const goalQ = (id, from) => sb.from('meals').select('day,pt_confirmed_at,est_p,est_c,est_f,pt_p,pt_c,pt_f').eq('client_id', id)
+  .gte('day', ds(from)).lte('day', ds(addDays(weekStart(ds(new Date())), 6))).order('day', { ascending: false }).order('id');
+const goalFrom = off => addDays(weekStart(ds(new Date())), -7 * Math.max(4, off + 1));
+const firstQ = id => sb.from('meals').select('day').eq('client_id', id).order('day').limit(1);
+const wlogQ = (id, from) => sb.from('weight_logs').select('day,kg').eq('client_id', id).gte('day', ds(from)).order('day');
 async function loadGoal(target) {
-  const start = weekStart(ds(new Date())), end = addDays(start, 6);
-  const r = await sb.from('meals').select('day,pt_confirmed_at,est_p,est_c,est_f,pt_p,pt_c,pt_f').eq('client_id', target.id).gte('day', ds(start)).lte('day', ds(end));
+  const start = weekStart(ds(new Date())), from = goalFrom(S.wkOff || 0);
+  const [r, f, w] = await Promise.all([goalQ(target.id, from), firstQ(target.id), wlogQ(target.id, addDays(start, -21))]);
   if (r.error) throw r.error;
-  S.adh = { rows: r.data || [], start: start };
+  S.adh = { rows: r.data || [], start: start, from: ds(from), first: f.data && f.data[0] ? f.data[0].day : null, wl: w.error ? [] : (w.data || []) };
+}
+async function shiftWeek(n) {
+  const to = Math.max(0, (S.wkOff || 0) + n), old = S.wkOff || 0, t = S.target; S.wkOff = to;
+  try {
+    if (ds(goalFrom(to)) < S.adh.from) await loadGoal(t);
+    if (S.view === 'goal' && S.target === t) vGoalView();
+  } catch (e) { S.wkOff = old; fail(e); }
+}
+/* 4 tuần gần nhất: cân cuối tuần và kcal trung bình các ngày đã ghi (không tính hôm nay) */
+function progCard(t, tot) {
+  const td = ds(new Date()), goal = Number(t.kcal_goal) || 0, X = i => 40 + i * 80;
+  const wk = [3, 2, 1, 0].map(o => {
+    const st = addDays(S.adh.start, -7 * o), a = ds(st), b = ds(addDays(st, 6));
+    const w = S.adh.wl.filter(l => l.day >= a && l.day <= b).pop();
+    const ks = Object.keys(tot).filter(d => d >= a && d <= b && d < td && tot[d].k > 0);
+    return { lb: dm2(st), kg: w ? Number(w.kg) : null, day: w ? w.day : null, k: ks.length ? ks.reduce((x, d) => x + tot[d].k, 0) / ks.length : null };
+  });
+  const pw = wk.map((o, i) => ({ o: o, i: i })).filter(x => x.o.kg != null), hasK = wk.some(o => o.k != null);
+  const head = '<div class="gc"><div class="gh"><span>Cân nặng và kcal</span><span>4 tuần gần nhất</span></div><div class="gb2">';
+  if (!pw.length && !hasK) return head + '<div class="m">Ghi bữa và cập nhật cân, biểu đồ sẽ hiện ở đây.</div></div></div>';
+  const tx = (x, y, v, c, an) => '<text x="' + x + '" y="' + y + '" text-anchor="' + (an || 'middle') + '"' + (c ? ' class="' + c + '"' : '') + '>' + v + '</text>';
+  let g1 = tx(0, 12, 'Cân nặng (kg)', '', 'start');
+  if (pw.length) {
+    const ys = pw.map(x => x.o.kg), hi = Math.max(...ys), sp = Math.max(hi - Math.min(...ys), 1), Y = v => 48 + (hi - v) / sp * 60;
+    g1 += '<polyline fill="none" stroke="#A84A30" stroke-width="2.5" points="' + pw.map(x => X(x.i) + ',' + Y(x.o.kg)).join(' ') + '"/>' +
+      pw.map(x => '<circle cx="' + X(x.i) + '" cy="' + Y(x.o.kg) + '" r="4" fill="#A84A30"/>' + tx(X(x.i), Y(x.o.kg) - 10, kgf(x.o.kg))).join('');
+  } else g1 += tx(160, 74, 'Chưa cân trong 4 tuần này', 'g');
+  const mx = Math.max(goal, ...wk.map(o => o.k || 0), 1), h = v => v / mx * 96;
+  const g2 = tx(0, 146, 'Kcal trung bình mỗi ngày', '', 'start') + (goal ? tx(320, 146, 'mục tiêu ' + fmt(goal), 'g', 'end') : '') +
+    wk.map((o, i) => (o.k != null ? '<rect x="' + (X(i) - 22) + '" y="' + (262 - Math.max(20, h(o.k))) + '" width="44" height="' + Math.max(20, h(o.k)) + '" rx="3" fill="#EBC6B6"/>' + tx(X(i), 256, fmt(o.k)) : tx(X(i), 256, '–', 'g')) + tx(X(i), 280, o.lb, 'g')).join('') +
+    (goal ? '<line x1="0" x2="320" y1="' + (262 - h(goal)) + '" y2="' + (262 - h(goal)) + '" stroke="#6B665C" stroke-dasharray="4 4"/>' : '');
+  let sum = '<div class="m" style="margin-top:8px">Cân ít nhất 2 tuần khác nhau để thấy cân lên hay xuống.</div>';
+  if (pw.length > 1) {
+    const a = pw[0].o, b = pw[pw.length - 1].o, d = Math.round((b.kg - a.kg) * 10) / 10;
+    sum = '<div style="margin-top:8px"><span style="font-size:28px;color:#A84A30">' + (d > 0 ? '+' : d < 0 ? '−' : '') + kgf(Math.abs(d)) + ' kg</span> <span class="m">từ ' + dm2(parse(a.day)) + ' đến ' + dm2(parse(b.day)) + '</span></div>';
+  }
+  return head + '<svg class="pch" viewBox="0 0 320 286" role="img" aria-label="Cân nặng và kcal trung bình 4 tuần gần nhất">' + g1 + g2 + '</svg>' + sum + '</div></div>';
 }
 async function openGoal(target) {
   try {
-    loading(); S.target = target; S.tab = 'goal';
+    loading(); S.target = target; S.tab = 'goal'; S.wkOff = 0;
     await loadGoal(target);
     S.view = 'goal'; vGoalView();
     if (S.me && target.id === S.me.id) markTab('goal');
@@ -1595,7 +1754,8 @@ async function openGoal(target) {
 }
 function vGoalView() {
   const t = S.target, pt = isPt(), tot = dayTotals(S.adh.rows);
-  const W = weekData(t, tot); const okN = W.okN, recN = W.recN, un = W.un, sum = W.sum;
+  const off = S.wkOff || 0, ws = addDays(S.adh.start, -7 * off);
+  const W = weekData(t, tot, ws), V = off ? weekData(t, tot, addDays(ws, -7)) : null; const okN = W.okN, recN = W.recN, un = W.un, sum = W.sum;
   const diff = (a, gl) => { if (!gl) return '–'; const p = Math.round((a - gl) / gl * 100); return p === 0 ? 'đúng' : (p < 0 ? 'thiếu ' : 'dư ') + Math.abs(p) + '%'; };
   const row = (l, a, gl) => '<div class="tr"><span>' + l + '</span><span>' + fmt(a / recN) + '</span><span>' + (gl ? fmt(gl) : '–') + '</span><span class="m">' + diff(a / recN, Number(gl) || 0) + '</span></div>';
   const head = pt ? ptHead('track') : brandH() + '<div class="gname">' + nm(t) + '</div>';
@@ -1608,10 +1768,16 @@ function vGoalView() {
     '<div style="margin-top:8px"><span class="lk" id="pcfb" style="font-size:12px">P, C, F là gì</span></div>' +
     '<div id="pcf" class="cp" style="display:none;margin-top:8px"><b style="font-weight:500;color:#1C1B19">P</b> Protein: xây dựng và phục hồi cơ bắp<br><b style="font-weight:500;color:#1C1B19">C</b> Carbs: cung cấp năng lượng tập luyện<br><b style="font-weight:500;color:#1C1B19">F</b> Fat: hỗ trợ hormone và chức năng cơ thể</div>' +
     gcard('Note của PT', t.why_note ? '<div style="line-height:1.5;white-space:pre-wrap">' + esc(t.why_note) + '</div>' : '<div class="m">PT chưa ghi note.</div>') +
-    gcard(W.title, '<div><span style="font-size:28px">' + okN + '/' + recN + '</span> <span style="font-size:13px">ngày đúng mục tiêu</span></div>' + W.chart + note) +
-    (recN ? '<div class="gc" id="avgc"><button type="button" class="gfold" id="avgb" aria-expanded="false"><span>Trung bình mỗi ngày</span><i></i></button><div class="gavg"><div class="m" style="margin-bottom:8px">Tính trên ' + recN + ' ngày đã ghi</div>' +
+    '<div class="wnav"><button type="button" id="wkp" aria-label="Tuần trước"' + (S.adh.first && S.adh.first < ds(ws) ? '' : ' disabled') + '>&lsaquo;</button><div>' + (off === 0 ? 'Tuần này' : off === 1 ? 'Tuần trước' : off + ' tuần trước') + '<div class="m">' + W.title + '</div></div>' +
+    '<button type="button" id="wkn" aria-label="Tuần sau"' + (off ? '' : ' disabled') + '>&rsaquo;</button></div>' +
+    '<div class="gc"><div class="gb2">' + (recN ? '<div><span style="font-size:28px">' + okN + '/' + recN + '</span> <span style="font-size:13px">ngày đúng mục tiêu' + (W.miss ? ', ' + W.miss + ' ngày chưa ghi' : '') + '</span></div>' :
+      '<div style="font-size:15px">' + (off ? 'Tuần này chưa ghi ngày nào' : W.miss ? W.miss + ' ngày chưa ghi' : 'Tuần mới, chưa có ngày nào để chấm') + '</div>') + W.chart + note +
+      (V && V.recN && recN ? '<div class="kv" style="margin-top:10px;padding-bottom:0"><div>So với tuần trước đó</div><div>' + (okN === V.okN ? 'bằng nhau' : (okN > V.okN ? '+' : '−') + Math.abs(okN - V.okN) + ' ngày đúng') + '</div></div>' : '') + '</div></div>' +
+    (recN ? '<div class="gc" id="avgc"><button type="button" class="gfold" id="avgb" aria-expanded="false"><span>Trung bình mỗi ngày</span><em>' + fmt(sum.k / recN) + ' kcal</em><i></i></button><div class="gavg"><div class="m" style="margin-bottom:8px">Tính trên ' + recN + ' ngày đã ghi</div>' +
       '<div class="tr h"><span></span><span>Thực ăn</span><span>Mục tiêu</span><span>Lệch</span></div>' +
-      row('Kcal', sum.k, t.kcal_goal) + row('P', sum.p, t.p_goal) + row('C', sum.c, t.c_goal) + row('F', sum.f, t.f_goal) + '</div></div>' : ''), 'goal');
+      row('Kcal', sum.k, t.kcal_goal) + row('P', sum.p, t.p_goal) + row('C', sum.c, t.c_goal) + row('F', sum.f, t.f_goal) + '</div></div>' : '') + progCard(t, tot), 'goal');
+  document.getElementById('wkp').onclick = () => shiftWeek(1);
+  document.getElementById('wkn').onclick = () => shiftWeek(-1);
   const wu = document.getElementById('wup'); if (wu) wu.onclick = openWeight;
   const ab = document.getElementById('avgb'); if (ab) ab.onclick = () => ab.setAttribute('aria-expanded', document.getElementById('avgc').classList.toggle('open'));
   const pb = document.getElementById('pcfb'), pc = document.getElementById('pcf');
@@ -1620,13 +1786,14 @@ function vGoalView() {
   if (pt) bindPtHead(); else bindTabs();
 }
 /* Tuần T2 - CN: hôm nay hiện cột nhưng chưa chấm đúng / lệch */
-function weekData(t, tot) {
+function weekData(t, tot, start) {
   const td = ds(new Date()), goal = Number(t.kcal_goal) || 0, pg = Number(t.p_goal) || 0;
-  const sum = { k: 0, p: 0, c: 0, f: 0 }; let okN = 0, recN = 0, un = 0;
+  const sum = { k: 0, p: 0, c: 0, f: 0 }; let okN = 0, recN = 0, un = 0, miss = 0;
   const days = MD.map((lb, i) => {
-    const d = addDays(S.adh.start, i), key = ds(d), x = tot[key], today = key === td;
+    const d = addDays(start, i), key = ds(d), x = tot[key], today = key === td;
     const v = !today && key < td ? dayOk(x, t) : null;
     if (v !== null) { recN++; okN += v; un += x.un; sum.k += x.k; sum.p += x.p; sum.c += x.c; sum.f += x.f; }
+    if (key < td && !(x && x.k > 0) && S.adh.first && key >= S.adh.first) miss++;
     return { lb: lb, d: d, x: x && x.k > 0 ? x : null, today: today, v: v };
   });
   const H = 132, max = Math.max(goal * 1.25, ...days.map(o => o.x ? o.x.k : 0), 1), h = k => Math.round(k / max * H);
@@ -1640,9 +1807,9 @@ function weekData(t, tot) {
   const names = days.map(o => '<span' + (o.today ? ' class="on"' : '') + '>' + o.lb + '</span>').join('');
   const dm = d => d.getDate() + '/' + (d.getMonth() + 1);
   const chart = '<div class="wk7">' + band + '<div class="wcs">' + cols + '</div></div><div class="wnm">' + names + '</div>' +
-    '<div class="wlg"><span><i class="wok"></i>đúng</span><span><i class="woff"></i>lệch</span><span><i class="wtd"></i>hôm nay</span>' + (goal ? '<span><i class="wbd"></i>vùng đúng</span>' : '') + '</div>' +
+    '<div class="wlg"><span><i class="wok"></i>đúng</span><span><i class="woff"></i>lệch</span>' + (days.some(o => o.today) ? '<span><i class="wtd"></i>hôm nay</span>' : '') + (goal ? '<span><i class="wbd"></i>vùng đúng</span>' : '') + '</div>' +
     '<div class="wdt" id="wdt">Bấm vào cột để xem chi tiết</div>';
-  return { okN: okN, recN: recN, un: un, sum: sum, days: days, goal: goal, pg: pg, chart: chart, title: 'Tuần này · ' + dm(days[0].d) + ' đến ' + dm(days[6].d) };
+  return { okN: okN, recN: recN, un: un, sum: sum, days: days, goal: goal, pg: pg, miss: miss, chart: chart, title: dm(days[0].d) + ' đến ' + dm(days[6].d) };
 }
 function bindWeek(W) {
   const box = document.getElementById('wdt');
@@ -1769,9 +1936,11 @@ function vSettings() {
   const sc = l => '<div class="st2">' + l + '</div>';
   if (isPt()) {
     $app.innerHTML = shell(brandH() + '<div class="k">Cài đặt</div><div style="font-size:24px;margin:6px 0 0">' + nm(S.me) + '</div>' +
+      sc('Dữ liệu') + '<div class="ln2" id="rl"><span class="lic">' + TBI.plib + 'Thư viện món ăn</span><span>&rsaquo;</span></div>' +
       PUSH.rows(row, sc) + sc('Tài khoản') + row('rn', 'Tên hiển thị', nm(S.me) + ' &nbsp;&rsaquo;') + row('rp', 'Mật khẩu', 'Đổi &nbsp;&rsaquo;') +
       sc('Khác') + row('ra', 'Thêm True Meal ra màn hình chính', '&rsaquo;') +
       '<div class="ln2" id="lo" style="border:0"><span class="ac">Đăng xuất</span><span></span></div>', 'set');
+    document.getElementById('rl').onclick = () => { window.scrollTo(0, 0); openLibrary(); };
     document.getElementById('rn').onclick = vRename;
     document.getElementById('rp').onclick = vPass;
     document.getElementById('ra').onclick = vInstall;
@@ -1830,8 +1999,8 @@ function vInstall() {
 async function openHistory(mo) {
   try {
     loading(); S.hm = new Date(mo.getFullYear(), mo.getMonth(), 1);
-    const first = S.hm, last = new Date(first.getFullYear(), first.getMonth() + 1, 0);
-    const r = await sb.from('meals').select('day,pt_confirmed_at,est_p,est_c,est_f,pt_p,pt_c,pt_f').eq('client_id', S.me.id).gte('day', ds(first)).lte('day', ds(last));
+    const first = S.hm, last = new Date(first.getFullYear(), first.getMonth() + 1, 0), prev = new Date(first.getFullYear(), first.getMonth() - 1, 1);
+    const r = await sb.from('meals').select('day,pt_confirmed_at,est_p,est_c,est_f,pt_p,pt_c,pt_f').eq('client_id', S.me.id).gte('day', ds(prev)).lte('day', ds(last)).order('day', { ascending: false });
     if (r.error) throw r.error;
     const f = await sb.from('meals').select('day').eq('client_id', S.me.id).order('day').limit(1);
     S.firstDay = (f.data && f.data[0]) ? f.data[0].day : null;
@@ -1842,7 +2011,7 @@ function vHistory() {
   const m = S.hm, today = ds(new Date()), tot = dayTotals(S.hr), fd = S.firstDay;
   const last = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate(), off = (m.getDay() + 6) % 7;
   let h = MD.map(l => '<div class="h">' + l + '</div>').join('') + '<div></div>'.repeat(off);
-  let ok = 0, bad = 0, miss = 0;
+  let miss = 0;
   for (let d = 1; d <= last; d++) {
     const s = ds(new Date(m.getFullYear(), m.getMonth(), d));
     let mk = '', st = '';
@@ -1851,17 +2020,29 @@ function vHistory() {
     else {
       const v = dayOk(tot[s], S.me);
       if (v === null) { if (fd && s >= fd) { mk = '<span class="m">–</span>'; miss++; } }
-      else { mk = '<i class="dt ' + (v ? 'on' : 'off') + '"></i>'; if (v) ok++; else bad++; }
+      else { mk = '<i class="dt ' + (v ? 'on' : 'off') + '"></i>'; }
     }
     h += '<div class="c"' + (s <= today ? ' data-s="' + s + '"' : '') + '><span' + st + '>' + d + '</span>' + mk + '</div>';
   }
+  /* trung bình các ngày đã ghi trong tháng, không tính hôm nay */
+  const avg = mo => {
+    const pre = mo.getFullYear() + '-' + pad(mo.getMonth() + 1), ks = Object.keys(tot).filter(d => d.slice(0, 7) === pre && d < today && tot[d].k > 0);
+    const o = { n: ks.length, k: 0, p: 0, ok: 0, judged: 0 };
+    ks.forEach(d => { o.k += tot[d].k; o.p += tot[d].p; const v = dayOk(tot[d], S.me); if (v !== null) { o.judged++; o.ok += v; } });
+    if (o.n) { o.k /= o.n; o.p /= o.n; } return o;
+  };
+  const A = avg(m), B = avg(new Date(m.getFullYear(), m.getMonth() - 1, 1));
+  const kv = (l, a, b) => '<div class="kv"><div>' + l + '</div><div>' + a + (B.n ? '<div class="m">tháng trước ' + b + '</div>' : '') + '</div></div>';
+  const card = '<div class="gc" style="margin-top:18px"><div class="gh"><span>Trung bình mỗi ngày</span></div><div class="gb2" style="padding:0 12px">' + (A.n ?
+    kv('Kcal', fmt(A.k), fmt(B.k)).replace('class="kv"', 'class="kv" style="border:0"') + kv('Đạm', fmt(A.p) + 'g', fmt(B.p) + 'g') + (A.judged ? kv('Ngày đúng', A.ok + '/' + A.judged, B.ok + '/' + B.judged) : '') +
+    (miss ? '<div class="kv"><div>Chưa ghi</div><div>' + miss + ' ngày</div></div>' : '') : '<div class="m" style="padding:12px 0">Tháng này chưa có ngày nào để tính.</div>') + '</div></div>';
   const cur = new Date(), canNext = m.getFullYear() * 12 + m.getMonth() < cur.getFullYear() * 12 + cur.getMonth();
   $app.innerHTML = sub('Lịch sử',
     '<div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 14px"><span style="font-size:22px">Tháng ' + (m.getMonth() + 1) + '/' + m.getFullYear() + '</span>' +
     '<span><span class="ar" id="hp">&lsaquo;</span><span class="ar" id="hn" style="' + (canNext ? '' : 'opacity:.25;pointer-events:none') + '">&rsaquo;</span></span></div>' +
     '<div class="cal">' + h + '</div>' +
     '<div class="lg" style="margin-top:14px"><span><i class="dt on"></i> đúng</span><span><i class="dt off"></i> lệch</span><span>– chưa ghi</span></div>' +
-    '<div style="margin-top:18px;display:flex;align-items:baseline;gap:10px"><span style="font-size:30px;line-height:1;letter-spacing:-.02em">' + ok + '</span><span style="line-height:1.35">ngày đúng, ' + bad + ' ngày lệch, ' + miss + ' ngày chưa ghi</span></div>' +
+    card +
     '<div class="m" style="margin-top:6px">Bấm vào một ngày để xem lại bữa ăn. Không tính hôm nay.</div>');
   bindTabs(); document.getElementById('bk').onclick = vSettings;
   document.getElementById('hp').onclick = () => openHistory(new Date(m.getFullYear(), m.getMonth() - 1, 1));
@@ -1936,8 +2117,7 @@ function ownedHtml() {
 }
 function vLibrary() {
   const pt = isPt();
-  const head = pt ? brandH()
-    : brandH() + '<div class="bk" id="bk"><b>&lsaquo;</b>Cài đặt</div><div class="k">Thư viện</div>';
+  const head = brandH() + '<div class="bk" id="bk"><b>&lsaquo;</b>Cài đặt</div>' + (pt ? '' : '<div class="k">Thư viện</div>');
   $app.innerHTML = shell(head + '<div class="t">Thư viện món ăn</div><div class="m">Số trên 100g. ' + (pt ? 'Khách chọn món từ đây khi thêm bữa.' : 'Món PT đã nhập và món bạn đã lưu.') + '</div>' +
     (pt ? ownedHtml() : '') +
     '<input id="lq" class="in" style="margin-top:14px" placeholder="Tìm món" autocomplete="off" value="' + esc(S.lq) + '">' + (pt ? '<button class="bt ghost" id="addf" style="margin:14px 0 4px">Thêm món</button>' : '') + '<div id="ll"></div>', pt ? 'lib' : 'set');
@@ -1959,7 +2139,7 @@ function vLibrary() {
       catch (e) { b.disabled = false; fail(e); }
     });
   }
-  else { document.getElementById('bk').onclick = vSettings; bindTabs(); }
+  document.getElementById('bk').onclick = vSettings;
 }
 function vFood(x) {
   S.view = 'food';
