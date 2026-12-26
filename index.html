@@ -573,6 +573,43 @@ body.desk .sh.swp{top:8vh;max-height:84vh;border-radius:20px}
 .gbx input::-webkit-outer-spin-button,.gbx input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;border:1px solid #DCC8B8;border-radius:12px;padding:10px 0;margin:14px 0;background:#fff;font-size:12px;color:#625D54}
 .g4 b{display:block;font-size:19px;font-weight:600;color:#1C1B19}
+
+/* v24: thanh trượt 4 mục, dòng khách có việc mới */
+.seg{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#F0E0D5;border-radius:10px;padding:3px;margin:8px 0 12px}
+.seg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/4);background:#8F3B23;border-radius:8px;transition:transform .28s ease}
+.seg button{position:relative;border:0;background:none;font:inherit;font-size:14px;font-weight:500;color:#141210;min-height:44px;padding:0;white-space:nowrap;cursor:pointer;transition:color .2s}
+.seg button.on{color:#fff}
+@media (max-width:350px){.seg button{font-size:12.5px}}
+@media (prefers-reduced-motion:reduce){.seg i,.seg button{transition:none}}
+#app:has(.seg,.crw,.jrw) .m,#drw .m{font-size:13px;color:#453D36}
+#app:has(.seg,.crw,.jrw) .rw .nt,#app:has(.seg,.crw,.jrw) .rw .pm{font-size:13px;color:#453D36}
+#app:has(.seg,.crw,.jrw) .k{color:#453D36}
+.oname{font-size:20px;font-weight:500;margin-top:4px}
+.ph.lgo{background:#F0E0D5}
+.crw{align-items:flex-start}
+.crw .cno{line-height:44px}
+.crw .n{font-size:16px}
+.crw.has .n{font-weight:600}
+.crw .mid{padding-top:2px}
+.avw{position:relative;flex:none;display:inline-flex}
+.avw .rd{position:absolute;top:-1px;right:-1px;width:13px;height:13px;border-radius:50%;background:#D92D20;border:2px solid #F8F0E9;box-sizing:border-box}
+.crt{display:flex;align-items:flex-start;gap:8px}
+.crt>div{flex:1;min-width:0}
+.wtg{flex:none;position:relative;border:0;border-radius:8px;background:#8F3B23;color:#fff;font:inherit;font-size:13px;padding:8px 10px;white-space:nowrap;cursor:pointer}
+.wtg:after{content:"";position:absolute;inset:-6px}
+.nws{display:block;width:100%;padding:0;margin-top:8px;border:0;background:none;font:inherit;color:#141210;text-align:left;cursor:pointer}
+.nwc{display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:#fff;border:1px solid #D9CBBE;border-radius:10px;padding:9px 12px;font-size:14px}
+.nwc+.nwc{margin-top:6px}
+.nwc span:first-child{min-width:0;overflow-wrap:anywhere}
+.nwc span+span{flex:none;font-size:12px;color:#5F564E}
+.nwu{display:block;height:6px;margin:0 8px;background:#fff;border:1px solid #D9CBBE;border-top:0;border-radius:0 0 10px 10px}
+.nwu+.nwu{height:5px;margin:0 16px}
+.nwh{display:block;font-size:13px;color:#8F3B23;padding:6px 0 2px}
+.rl.dot:after{background:#D92D20;width:12px;height:12px;left:27px;top:5px;border:2px solid #F8F0E9;box-sizing:border-box}
+#tb.nd .tbb[data-t=clients]:after,#tb.nd .cc.kh:after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:#D92D20;border:2px solid #F8F0E9;box-sizing:border-box}
+#tb.nd .tbb[data-t=clients]:after{left:calc(50% + 5px);top:14px}
+#tb.nd .cc.kh:after{right:-1px;top:-1px}
+.obt{display:flex;gap:8px;margin-top:16px}
 </style>
 </head>
 <body>
@@ -723,7 +760,7 @@ async function enter(user) {
   RC.on = S.me.role === 'pt';
   if (RC.on) { await openPtList(); ptWarm(); } else await openHome(S.me);
 }
-async function logout() { await PUSH.off(); RC.on = false; clearTimeout(RC.timer); rcClear(); await sb.auth.signOut(); S.cid = null; S.clients = []; S.me = null; S.ok = null; S.foods = null; S.form = null; vLogin(); }
+async function logout() { await PUSH.off(); RC.on = false; clearTimeout(RC.timer); rcClear(); await sb.auth.signOut(); S.cid = null; S.clients = []; Object.keys(seenAt).forEach(k => delete seenAt[k]); S.me = null; S.ok = null; S.foods = null; S.form = null; vLogin(); }
 
 /* ---------- tiện ích chung ---------- */
 const NORM = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
@@ -739,19 +776,19 @@ const isDesk = () => matchMedia('(min-width:1024px)').matches;
 function slot(k, bar) { return '<i id="tbslot" data-t="' + k + '" data-bar="' + bar + '" hidden></i>'; }
 function tabbar(a) {
   if (!isPt()) return slot(a, 1);
-  if (isOwn() && ['log', 'goal', 'goals'].indexOf(a) > -1) return slot('mine', a === 'goals' ? 0 : 1);
+  if (isOwn() && ['log', 'goal', 'goals', 'menu', 'plan'].indexOf(a) > -1) return slot('mine', a === 'plan' ? 0 : 1);
   if (a === 'lib') return slot('pset', 1);
   if (a === 'set') return slot('pset', 1);
-  if (a === 'clients' || a === 'wait') return slot(a, 1);
+  if (a === 'clients' || a === 'wait') return slot('clients', 1);
   return slot('clients', 0);
 }
 function bindTabs() { }
 
 /* thanh tab đáy cố định (khuyết cong, nút tròn trượt), nằm ngoài #app nên không bị vẽ lại khi đổi màn */
 const TBN = ['log', 'menu', 'goal', 'set'];
-const PTN = ['clients', 'wait', 'mine', 'pset'];
+const PTN = ['clients', 'mine', 'pset'];
 const navKeys = () => isPt() ? PTN : TBN;
-const TBL = { mine: 'Của tôi', clients: 'Khách', wait: 'Nhật ký', plib: 'Thư viện', pset: 'Cài đặt', log: 'Nhật ký', menu: 'Thực đơn', goal: 'Mục tiêu', set: 'Cài đặt' };
+const TBL = { mine: 'Của tôi', clients: 'Khách', plib: 'Thư viện', pset: 'Cài đặt', log: 'Nhật ký', menu: 'Thực đơn', goal: 'Mục tiêu', set: 'Cài đặt' };
 const TBI = {
   log: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-11a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1m3 0v18"/><path d="M13 8l2 0"/><path d="M13 12l2 0"/></svg>',
   menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 3v12h-5c-.023 -3.681 .184 -7.406 5 -12m0 12v6h-1v-3m-10 -14v17m-3 -17v3a3 3 0 1 0 6 0v-3"/></svg>',
@@ -760,10 +797,11 @@ const TBI = {
 };
 const S24 = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
 TBI.clients = S24('M9 11a4 4 0 1 0 0-8a4 4 0 0 0 0 8M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85');
-TBI.wait = TBI.log;
 TBI.plib = S24('M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 17h13');
 TBI.pset = TBI.set;
 TBI.mine = S24('M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M5 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1');
+/* có khách vừa làm gì mà PT chưa xem */
+const hasNews = () => isPt() && S.clients.some(c => c.news && c.news.length);
 const TB = (() => {
   const el = document.getElementById('tb');
   let keys = TBN;
@@ -788,7 +826,7 @@ const TB = (() => {
     cc.style.left = x + 'px'; lb.style.width = (w / keys.length) + 'px'; lb.style.left = (x - w / keys.length / 2) + 'px';
   }
   function set(t, anim) {
-    cur = t; cc.innerHTML = TBI[t]; lb.textContent = TBL[t];
+    cur = t; cc.innerHTML = TBI[t]; cc.classList.toggle('kh', t === 'clients'); lb.textContent = TBL[t];
     btns.forEach(b => b.classList.toggle('on', b.dataset.t === t));
     cancelAnimationFrame(raf);
     const to = centre(t), from = cx;
@@ -799,6 +837,7 @@ const TB = (() => {
   }
   function sync() {
     const sl = document.getElementById('tbslot');
+    el.classList.toggle('nd', hasNews());
     if (S.me && keys !== navKeys()) { keys = navKeys(); build(); cur = null; el.classList.remove('on'); }
     if (!sl || sl.dataset.bar !== '1') { el.classList.remove('on'); cur = null; return; }
     const was = el.classList.contains('on'); el.classList.add('on');
@@ -821,7 +860,7 @@ const NAV = (() => {
       drw.innerHTML = '<div class="ov"></div><div class="pn"><div class="t" style="margin-top:0">Khách hàng</div>' + (S.clients.length ? S.clients.map(clientRow).join('') : '<div class="m">Chưa có khách</div>') + '<button class="bt ghost" id="addc" style="margin-top:20px">Thêm khách</button></div>';
       drw.querySelector('#addc').onclick = () => { closeDrawer(); vAddClient(); };
       drw.querySelector('.ov').onclick = closeDrawer;
-      drw.querySelectorAll('.rw').forEach(el => el.onclick = () => { closeDrawer(); openClient(el.dataset.c); });
+      bindClients(drw, paint, closeDrawer);
     };
     paint(); document.body.classList.add('drawer');
     try { await fetchClients(); if (document.body.classList.contains('drawer')) paint(); sync(); } catch (e) { fail(e); }
@@ -832,9 +871,9 @@ const NAV = (() => {
     document.body.classList.toggle('wide', wide);
     if (!on) { active = null; closeDrawer(); rail.innerHTML = ''; return; }
     const sl = document.getElementById('tbslot'); if (sl) active = sl.dataset.t;
-    const dot = isPt() && S.clients.some(c => c.unconf > 0);
+    const dot = hasNews();
     rail.innerHTML = '<div class="rl-h">' + (wide ? brandH() : ringSvg(28)) + '</div>' +
-      navKeys().map(k => '<button class="rl' + (k === active ? ' on' : '') + (k === 'wait' && dot ? ' dot' : '') + '" data-t="' + k + '" title="' + TBL[k] + '" aria-label="' + TBL[k] + '">' + TBI[k] + '<span>' + TBL[k] + '</span></button>').join('') +
+      navKeys().map(k => '<button class="rl' + (k === active ? ' on' : '') + (k === 'clients' && dot ? ' dot' : '') + '" data-t="' + k + '" title="' + TBL[k] + '" aria-label="' + TBL[k] + '">' + TBI[k] + '<span>' + TBL[k] + '</span></button>').join('') +
       '<button class="rl tg" aria-label="' + (wide ? 'Thu gọn' : 'Mở rộng') + '">' + S24('M4 6h16M4 12h16M4 18h16') + '<span>Thu gọn</span></button>';
     rail.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
       const t = b.dataset.t;
@@ -878,23 +917,36 @@ const gbd = t => t.w_dir ? '<span class="gbd">' + esc(t.w_dir) + '</span>' : '';
 const wNow = t => { const w = t.w_now == null ? t.w_start : t.w_now; return w == null ? '' : kgf(w) + ' kg'; };
 
 /* đầu trang khi PT đang xem một khách */
-const PTT = [['log', 'Nhật ký'], ['menu', 'Thực đơn'], ['track', 'Theo dõi'], ['goals', 'Mục tiêu']];
+const PTT = [['log', 'Nhật ký'], ['track', 'Theo dõi'], ['goals', 'Mục tiêu'], ['menu', 'Thực đơn']];
+/* thanh trượt: vẽ ở vị trí cũ trước, bindPtHead mới đẩy sang vị trí mới để thấy nó trượt */
+let segAt = null;
+function segH(a) {
+  const n = PTT.findIndex(x => x[0] === a), id = S.target.id, from = segAt && segAt.id === id ? segAt.n : n;
+  segAt = { id: id, n: n };
+  return '<div class="seg"><i data-n="' + n + '" style="transform:translateX(' + from * 100 + '%)"></i>' + PTT.map(x => '<button type="button" data-pt="' + x[0] + '" class="' + (x[0] === a ? 'on' : '') + '" aria-pressed="' + (x[0] === a) + '">' + x[1] + '</button>').join('') + '</div>';
+}
 function ptHead(a) {
   const d = isDesk();
   return (d ? '' : '<div class="bk" id="ptb"><b>&lsaquo;</b>Khách hàng</div>') +
-    '<div class="pth">' + avt(S.target, 'l') + '<div class="mid"><div class="nln"><span class="n">' + nm(S.target) + '</span>' + gbd(S.target) + '</div>' + (wNow(S.target) ? '<div class="m" style="margin-top:3px">' + wNow(S.target) + '</div>' : '') + '</div>' + (d ? '<span class="sw" id="ptb">Đổi khách &rsaquo;</span>' : '') + '</div>' +
-    '<div class="ptt">' + PTT.map(x => '<span data-pt="' + x[0] + '" class="' + (x[0] === a ? 'on' : '') + '">' + x[1] + '</span>').join('') + '</div>';
+    '<div class="pth">' + avt(S.target, 'l') + '<div class="mid"><div class="nln"><span class="n">' + nm(S.target) + '</span>' + gbd(S.target) + '</div>' + (wNow(S.target) ? '<div class="m" style="margin-top:3px">' + wNow(S.target) + '</div>' : '') + '</div>' + (d ? '<span class="sw" id="ptb">Đổi khách &rsaquo;</span>' : '') + '</div>' + segH(a);
 }
+/* đầu trang màn Của tôi */
+const ownHead = a => brandH() + '<div class="oname">Của tôi</div>' + segH(a);
 function bindPtHead() {
-  document.getElementById('ptb').onclick = () => isDesk() ? NAV.openDrawer() : openPtList();
+  const b = document.getElementById('ptb'), i = $app.querySelector('.seg i');
+  if (b) b.onclick = () => isDesk() ? NAV.openDrawer() : openPtList();
+  i.getBoundingClientRect(); i.style.transform = 'translateX(' + i.dataset.n * 100 + '%)';
   $app.querySelectorAll('[data-pt]').forEach(el => el.onclick = () => {
     const t = el.dataset.pt; window.scrollTo(0, 0);
-    if (t === 'log') { S.view = 'home'; vHome(); } else if (t === 'menu') openMenu(S.target); else if (t === 'track') openGoal(S.target); else vGoals();
+    if (t === 'menu') openMenu(S.target); else if (t === 'track') openGoal(S.target); else if (t === 'goals') vGoals();
+    else if (isOwn()) openHome(S.me); else { S.view = 'home'; vHome(); }
   });
 }
+/* ô ảnh của bữa không có ảnh */
+const noPh = st => '<div class="ph lgo"' + (st ? ' style="' + st + '"' : '') + '>' + ringSvg(34) + '</div>';
 
 /* dữ liệu từng tab được giữ lại, bấm tab là hiện ngay, tải mới chạy ngầm phía sau */
-const TROOT = { mine: 'home', log: 'home', menu: 'menu', goal: 'goal', set: 'set', clients: 'ptlist', wait: 'wait', plib: 'lib', pset: 'set' };
+const TROOT = { mine: 'home', log: 'home', menu: 'menu', goal: 'goal', set: 'set', clients: 'ptlist', plib: 'lib', pset: 'set' };
 const hasTab = t => !!(S.ok && S.me && S.ok.uid === S.me.id && S.ok[t]);
 function markTab(t) { if (!S.me) return; if (!S.ok || S.ok.uid !== S.me.id) S.ok = { uid: S.me.id }; S.ok[t] = 1; }
 function prefetchTabs() {
@@ -911,8 +963,7 @@ async function goTab(t) {
   if (isPt()) {
     window.scrollTo(0, 0);
     if (t === 'clients') return openPtList();
-    if (t === 'wait') return openWait();
-    if (t === 'mine') { S.day = ds(new Date()); return openHome(S.me); }
+    if (t === 'mine') { S.day = ds(new Date()); S.mdow = null; S.menu = []; return openHome(S.me); }
     return vSettings();
   }
   if (S.tab === t && S.view === TROOT[t]) return;
@@ -970,7 +1021,7 @@ async function loadWeek() {
   S.rep = null;
   try {
     const td = ds(new Date());
-    if (!isPt()) {
+    if (!isPt() || isOwn()) {
       const q = await sb.from('menu_items').select('*').eq('client_id', S.me.id).order('sort').order('created_at');
       if (q.error) throw q.error; if (S.target.id === tid0) S.menu = q.data || [];
     }
@@ -983,7 +1034,7 @@ async function loadWeek() {
   } catch (e) { console.warn('menu', e); }
 }
 /* thực đơn khách thấy trên Nhật ký của một ngày; ngày đã qua thì không hiện */
-const homeMenu = day => isPt() || day < ds(new Date()) ? [] : dayMenu((parse(day).getDay() + 6) % 7).filter(i => !isSlot(i));
+const homeMenu = day => (isPt() && !isOwn()) || day < ds(new Date()) ? [] : dayMenu((parse(day).getDay() + 6) % 7).filter(i => !isSlot(i));
 /* thoát khỏi form bữa ăn: về Nhật ký, hoặc về màn ngày của Lịch sử nếu form mở từ đó */
 async function exitForm(reload) {
   if (S.ret === 'hday') {
@@ -1013,7 +1064,7 @@ function ringBlock(tot, t) {
 }
 /* số còn lại trong ngày, dùng cho khách; chưa có mục tiêu kcal thì hiện vòng như cũ */
 function heroBlock(tot, t, today) {
-  const goal = Number(t.kcal_goal) || 0; if (!goal) return ringBlock(tot, t) + (isOwn() ? '<div class="m">Bấm "Mục tiêu của tôi" để đặt số, app sẽ tính phần còn lại.</div>' : '');
+  const goal = Number(t.kcal_goal) || 0; if (!goal) return ringBlock(tot, t) + (isOwn() ? '<div class="m">Bấm Mục tiêu ở trên để đặt số, app sẽ tính phần còn lại.</div>' : '');
   const left = Math.round(goal - tot.k), over = left < 0;
   const lab = over ? (today ? 'Hôm nay đã ăn dư' : 'Ngày này ăn dư') : (today ? 'Hôm nay còn ăn được' : S.day > ds(new Date()) ? 'Ngày này được ăn' : 'Ngày này còn thiếu');
   const mac = MC.map(a => {
@@ -1040,9 +1091,9 @@ function vHome() {
     const img = ph && urlCache[ph.path] ? '<img src="' + urlCache[ph.path] + '" alt="">' : (ph ? 'Ảnh' : '');
     const e = eff(m);
     const pm = e ? fmt(e.k) + ' kcal &nbsp; P' + fmt(e.p) + ' C' + fmt(e.c) + ' F' + fmt(e.f) + (e.conf ? ' &nbsp; <span class="ac">' + okLabel(m) + '</span>' : '') : 'Chưa có macro';
-    if (!pt) return '<div class="rw ec" data-id="' + m.id + '">' + (ph ? '<div class="ph">' + img + '</div>' : '') + '<div class="mid"><div class="ph1"><b>&#10003; ' + esc(m.name) + '<em>đã ăn ' + hhmm(m.eaten_at) + '</em></b><span>' + (e ? fmt(e.k) + '<small>kcal</small>' : '') + '</span></div>' +
+    if (!pt) return '<div class="rw ec" data-id="' + m.id + '">' + (ph ? '<div class="ph">' + img + '</div>' : own ? noPh() : '') + '<div class="mid"><div class="ph1"><b>&#10003; ' + esc(m.name) + '<em>đã ăn ' + hhmm(m.eaten_at) + '</em></b><span>' + (e ? fmt(e.k) + '<small>kcal</small>' : '') + '</span></div>' +
       (m.note ? '<div class="nt">' + esc(m.note) + '</div>' : '') + (e ? '' : '<div class="pm">Chưa có macro</div>') + '</div></div>';
-    return '<div class="rw" data-id="' + m.id + '"><div class="ph" style="width:76px;height:76px">' + img + '</div><div class="mid">' +
+    return '<div class="rw" data-id="' + m.id + '">' + (ph ? '<div class="ph" style="width:76px;height:76px">' + img + '</div>' : noPh('width:76px;height:76px')) + '<div class="mid">' +
       '<div class="rh"><span class="n">' + esc(m.name) + '</span><span class="m">' + hhmm(m.eaten_at) + '</span></div>' +
       (m.note ? '<div class="nt">' + esc(m.note) + '</div>' : '') + '<div class="pm">' + pm + '</div></div></div>';
   }).join('');
@@ -1053,12 +1104,11 @@ function vHome() {
     : '<div class="empty"><div>Chưa có bữa nào</div><div class="m">' + (pt ? 'Khách chưa ghi bữa nào ngày này' : isToday ? (own ? 'Ghi bữa đầu tiên của hôm nay' : 'PT chưa soạn thực đơn, cứ ghi món bạn ăn') : 'Ngày này chưa ghi bữa nào') + '</div></div>';
   const planH = plan.length ? '<div class="phd">' + (isToday ? 'Thực đơn hôm nay' : 'Thực đơn ' + WD[d.getDay()]) + '</div>' + plan.map(x => planCard(x.i, isToday)).join('') : '';
   const desk = isDesk();
-  const dateRow = '<div class="top"><div class="k">' + (pt ? '' : (own ? 'Của tôi' : nm(t)) + ' &nbsp;&middot;&nbsp; ') + WD[d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '</div>' +
+  const dateRow = '<div class="top"><div class="k">' + (pt || own ? '' : nm(t) + ' &nbsp;&middot;&nbsp; ') + WD[d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '</div>' +
     '<div><span class="ar" id="prev">&lsaquo;</span><span class="ar" id="next">&rsaquo;</span></div></div>' +
     '<div class="d' + (pt ? '' : ' ds7') + '">' + strip + '</div>' + (pt ? '' : '<div class="lg c7"><span><i class="dt on"></i> đúng</span><span><i class="dt off"></i> lệch</span><span>&ndash; chưa ghi</span></div>');
   const unl = dm.length && un && !own ? '<div class="m" style="margin-bottom:2px">' + un + ' bữa chưa chốt</div>' : '<div style="height:4px"></div>';
-  const links = own ? '<div class="mln"><button type="button" id="mgo">Mục tiêu của tôi &rsaquo;</button><button type="button" id="mpr">Xem lại quá trình &rsaquo;</button></div>' : '';
-  const addBtn = pt ? '' : planH + links + '<button class="bt' + (plan.length || dm.length ? ' ghost' : '') + '" id="add" style="margin-top:' + (own ? 6 : 12) + 'px">' + (isToday && !plan.length && !dm.length && !rp ? 'Thêm bữa đầu tiên' : 'Thêm bữa') + '</button>';
+  const addBtn = pt ? '' : planH + '<button class="bt' + (plan.length || dm.length ? ' ghost' : '') + '" id="add" style="margin-top:12px">' + (isToday && !plan.length && !dm.length && !rp ? 'Thêm bữa đầu tiên' : 'Thêm bữa') + '</button>';
   const scroll = $app.querySelector('.pa') ? $app.querySelector('.pa').scrollTop : 0;
   let sel = null;
   if (desk && pt) {
@@ -1067,10 +1117,10 @@ function vHome() {
       '<div class="pb">' + (sel ? '<div class="k">' + hhmm(sel.eaten_at) + '</div><div class="t">' + esc(sel.name) + '</div>' + mealBody(sel) + '<button class="bt" id="ok" style="margin-top:20px">Chốt macro</button>'
         : '<div class="empty"><div class="m">Chọn một bữa để chốt macro</div></div>') + '</div></div>' + tabbar('log');
   } else if (desk) {
-    $app.innerHTML = '<div class="dk cli"><div class="pa">' + dateRow + heroBlock(tot, t, isToday) + '</div>' +
+    $app.innerHTML = '<div class="dk cli"><div class="pa">' + (own ? ownHead('log') : '') + dateRow + heroBlock(tot, t, isToday) + '</div>' +
       '<div class="pb"><div><div class="k">Bữa ăn</div><div class="t">' + (dm.length ? dm.length + ' bữa' + (isToday ? ' hôm nay' : '') : 'Chưa ghi') + '</div>' + unl + (dm.length ? rows : empty) + addBtn + '</div></div></div>' + tabbar('log');
   } else {
-    $app.innerHTML = '<div class="wrap' + (pt ? '' : ' tbp') + '">' + (pt ? ptHead('log') : brandH()) + dateRow +
+    $app.innerHTML = '<div class="wrap' + (pt ? '' : ' tbp') + '">' + (pt ? ptHead('log') : own ? ownHead('log') : brandH()) + dateRow +
       (pt ? ringBlock(tot, t) : heroBlock(tot, t, isToday)) + unl + (dm.length ? rows : empty) + addBtn + '</div>' + tabbar('log');
   }
   if ($app.querySelector('.pa')) $app.querySelector('.pa').scrollTop = scroll;
@@ -1090,10 +1140,7 @@ function vHome() {
   document.getElementById('next').onclick = () => shift(7);
   if (pt) bindPtHead();
   else { document.getElementById('add').onclick = () => openForm(null); bindTabs(); }
-  if (own) {
-    document.getElementById('mgo').onclick = () => { window.scrollTo(0, 0); vGoals(); };
-    document.getElementById('mpr').onclick = () => { window.scrollTo(0, 0); openGoal(S.me); };
-  }
+  if (own) bindPtHead();
 }
 
 /* ---------- Thêm / sửa bữa (khách) ---------- */
@@ -1439,26 +1486,75 @@ async function deleteMeal() {
 }
 
 /* ---------- PT: danh sách khách ---------- */
+const seenAt = {};
 async function fetchClients() {
-  const cr = await sb.from('profiles').select('*').eq('role', 'client').order('full_name'); if (cr.error) throw cr.error;
   const today = ds(new Date()), since = ds(addDays(new Date(), -13));
-  const mr = await sb.from('meals').select('id,client_id,day,pt_confirmed_at,est_p,est_c,est_f,pt_p,pt_c,pt_f').gte('day', since); if (mr.error) throw mr.error;
+  const [cr, mr, fr, sr] = await Promise.all([
+    sb.from('profiles').select('*').eq('role', 'client').order('full_name'),
+    sb.from('meals').select('id,client_id,name,day,pt_confirmed_at,est_p,est_c,est_f,pt_p,pt_c,pt_f').gte('day', since),
+    sb.from('tm_feed').select('id,client_id,meal_id,day,kg,at').gte('at', parse(since).toISOString()).order('at', { ascending: false }),
+    sb.from('tm_seen').select('client_id,at')
+  ]);
+  if (cr.error) throw cr.error; if (mr.error) throw mr.error;
+  /* chưa chạy file SQL v24 thì app vẫn chạy, chỉ thiếu việc mới và chấm đỏ */
+  S.noFeed = !!((fr.error && /tm_feed/.test(fr.error.message || '')) || (sr.error && /tm_seen/.test(sr.error.message || '')));
+  (sr.data || []).forEach(x => { const v = Date.parse(x.at); if (!(seenAt[x.client_id] >= v)) seenAt[x.client_id] = v; });
+  const names = {}; (mr.data || []).forEach(m => { names[m.id] = m.name; });
+  const ok = !fr.error && !sr.error;
   S.clients = (cr.data || []).map(c => {
     const ms = (mr.data || []).filter(m => m.client_id === c.id);
     const td = ms.filter(m => m.day === today);
     let k = 0; td.forEach(m => { const e = eff(m); if (e) k += e.k; });
-    return { prof: c, todayCount: td.length, todayK: k, unconf: ms.filter(m => !m.pt_confirmed_at).length };
+    const news = ok ? (fr.data || []).filter(x => x.client_id === c.id && Date.parse(x.at) > (seenAt[c.id] || 0)).map(x => Object.assign({ name: names[x.meal_id] }, x)) : [];
+    return { prof: c, todayCount: td.length, todayK: k, unconf: ms.filter(m => !m.pt_confirmed_at).length, news: news };
   });
+  /* ai đã ghi hôm nay lên đầu, rồi tới ai có việc cần xem, còn lại theo tên */
+  const rank = c => c.todayCount ? 0 : c.news.length || c.unconf ? 1 : 2;
+  S.clients.sort((a, b) => rank(a) - rank(b));
+  S.cday = today;
+  TB.sync(); NAV.sync();
+}
+function newsText(x) {
+  if (!x.meal_id) return 'Cập nhật cân ' + kgf(x.kg) + ' kg';
+  return 'Thêm b' + (x.name ? esc(mealUp(x.name).slice(1)) : 'ữa ăn') + (x.day === ds(new Date(x.at)) ? '' : ' (ngày ' + dm2(parse(x.day)) + ')');
+}
+const newsWhen = at => { const d = new Date(at), n = ds(d); return n === ds(new Date()) ? hhmm(at) : (n === ds(addDays(new Date(), -1)) ? 'Hôm qua ' : dm2(d) + ' ') + hhmm(at); };
+function newsHtml(c) {
+  const a = c.news; if (!a.length) return '';
+  const open = !!(S.nopen && S.nopen[c.prof.id]) && a.length > 1, card = x => '<span class="nwc"><span>' + newsText(x) + '</span><span>' + newsWhen(x.at) + '</span></span>';
+  if (a.length === 1) return '<div style="margin-top:8px">' + card(a[0]) + '</div>';
+  return '<button type="button" class="nws" data-nw="' + c.prof.id + '" aria-expanded="' + open + '">' +
+    (open ? a.slice(0, 8).map(card).join('') + '<span class="nwh">' + (a.length > 8 ? 'Còn ' + (a.length - 8) + ' việc cũ hơn &middot; ' : '') + 'Thu gọn</span>'
+      : card(a[0]) + '<span class="nwu"></span>' + (a.length > 2 ? '<span class="nwu"></span>' : '') + '<span class="nwh">Còn ' + (a.length - 1) + ' việc nữa</span>') + '</button>';
 }
 function clientRow(c, i) {
-  const w = wNow(c.prof);
-  const sub = (w ? w + ' &middot; ' : '') + (c.todayCount ? c.todayCount + ' bữa hôm nay' : '<span class="ac">Chưa ghi hôm nay</span>');
-  return '<div class="rw crw' + (isDesk() && c.prof.id === S.cid ? ' row-on' : '') + '" data-c="' + c.prof.id + '"><span class="cno">' + (i + 1) + '</span>' + avt(c.prof) +
-    '<div class="mid"><div class="nln"><span class="n">' + nm(c.prof) + '</span>' + gbd(c.prof) + '</div><div class="m" style="margin-top:3px">' + sub + '</div></div></div>';
+  const w = wNow(c.prof), gk = Number(c.prof.kcal_goal) || 0, id = c.prof.id;
+  const sub = (w ? w + ' &middot; ' : '') + (c.todayCount ? c.todayCount + ' bữa &middot; <span style="white-space:nowrap">' + fmt(c.todayK) + (gk ? ' / ' + fmt(gk) : '') + ' kcal</span>' : 'Chưa ghi hôm nay');
+  return '<div class="rw crw' + (c.todayCount || c.news.length ? ' has' : '') + (isDesk() && id === S.cid ? ' row-on' : '') + '" data-c="' + id + '"><span class="cno">' + (i + 1) + '</span><span class="avw">' + avt(c.prof) + (c.news.length ? '<i class="rd" role="img" aria-label="Có việc mới chưa xem"></i>' : '') + '</span>' +
+    '<div class="mid" style="flex:1;min-width:0"><div class="crt"><div><div class="nln"><span class="n">' + nm(c.prof) + '</span>' + gbd(c.prof) + '</div></div>' +
+    (c.unconf ? '<button type="button" class="wtg" data-wt="' + id + '">' + c.unconf + ' chờ chốt</button>' : '') + '</div><div class="m" style="margin-top:3px">' + sub + '</div>' + newsHtml(c) + '</div></div>';
+}
+/* gắn nút cho danh sách khách (màn Khách và ngăn kéo desktop) */
+function bindClients(root, paint, before) {
+  const go = fn => ev => { ev.stopPropagation(); fn(ev.currentTarget); };
+  root.querySelectorAll('.crw').forEach(el => el.onclick = () => { if (before) before(); openClient(el.dataset.c); });
+  root.querySelectorAll('[data-nw]').forEach(b => b.onclick = go(e => {
+    const id = e.dataset.nw; S.nopen = S.nopen || {}; S.nopen[id] = !S.nopen[id]; paint();
+    const n = root.querySelector('[data-nw="' + id + '"]'); if (n) n.focus({ preventScroll: true });
+  }));
+  root.querySelectorAll('[data-wt]').forEach(b => b.onclick = go(e => { if (before) before(); window.scrollTo(0, 0); openWait(e.dataset.wt); }));
+}
+/* PT bấm vào khách là đã xem: nhớ tới việc mới nhất đang hiện, việc đến sau vẫn báo */
+function markSeen(c) {
+  if (!c.news.length) return;
+  const at = c.news[0].at, id = c.prof.id;
+  seenAt[id] = Math.max(seenAt[id] || 0, Date.parse(at)); c.news = []; if (S.nopen) delete S.nopen[id];
+  TB.sync(); NAV.sync();
+  sb.rpc('tm_mark_seen', { p_client: id, p_at: at }).then(r => { if (r.error) console.warn('seen', r.error); });
 }
 function openClient(id) {
   const c = S.clients.find(x => x.prof.id === id); if (!c) return;
-  S.day = ds(new Date()); window.scrollTo(0, 0); openHome(c.prof);
+  markSeen(c); S.day = ds(new Date()); window.scrollTo(0, 0); openHome(c.prof);
 }
 async function openPtList() {
   try {
@@ -1476,10 +1572,19 @@ function vPtList() {
   $app.innerHTML = '<div class="wrap tbp">' + brandH() + '<div class="k">' + WD[d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' &nbsp;&middot;&nbsp; ' + S.clients.length + ' khách</div>' +
     '<div class="t">Khách hàng</div>' +
     (S.clients.length ? S.clients.map(clientRow).join('') : '<div class="m" style="padding:16px 0">Chưa có khách nào.</div>') +
+    (S.noFeed ? '<div class="m" style="margin-top:14px">Chạy file tm_update_feed.sql trong Supabase để hiện việc khách vừa làm và chấm đỏ.</div>' : '') +
     '<button class="bt ghost" id="addc" style="margin-top:20px">Thêm khách</button></div>' + tabbar('clients');
   document.getElementById('addc').onclick = () => vAddClient();
-  $app.querySelectorAll('.rw').forEach(el => el.onclick = () => openClient(el.dataset.c));
+  bindClients($app, vPtList);
 }
+/* PT mở lại app, hoặc để app mở: tự hỏi xem khách có việc mới không */
+async function ptTick() {
+  if (!RC.on || !S.me || document.hidden) return;
+  const old = S.cday;
+  try { await fetchClients(); if (S.view === 'ptlist' && old !== S.cday) vPtList(); } catch (e) { }
+}
+document.addEventListener('visibilitychange', ptTick);
+setInterval(ptTick, 60000);
 
 /* dữ liệu mới khác bản đang hiện thì vẽ lại đúng màn đang đứng */
 let rcTimer = 0;
@@ -1487,6 +1592,7 @@ function rcChanged() {
   clearTimeout(rcTimer);
   rcTimer = setTimeout(async () => {
     if (!RC.on || !S.me) return;
+    if (S.view !== 'ptlist') fetchClients().catch(() => { });
     const v = S.view, t = S.target && S.target.id, day = S.day, screen = $app.firstChild;
     /* đang gõ dở thì không vẽ lại */
     const typing = () => [...$app.querySelectorAll('input:not(#lq),textarea')].some(e => e === document.activeElement || e.value !== e.defaultValue);
@@ -1497,7 +1603,7 @@ function rcChanged() {
       else if (v === 'home') { await loadWeek(); if (same()) vHome(); }
       else if (v === 'menu') { await loadMenu(S.target); if (same()) vMenu(); }
       else if (v === 'goal') { await loadGoal(S.target); if (same()) vGoalView(); }
-      else if (v === 'wait') await openWait();
+      else if (v === 'wait') await openWait(S.wc, true);
       else if (v === 'lib') await openLibrary(true);
     } catch (e) { }
   }, 80);
@@ -1505,13 +1611,10 @@ function rcChanged() {
 /* tải sẵn các màn của PT ngay sau khi đăng nhập */
 async function ptWarm() {
   const quiet = p => Promise.resolve(p).catch(() => { });
-  const since = ds(addDays(new Date(), -13));
-  quiet(sb.from('meals').select('*, meal_photos(*)').is('pt_confirmed_at', null).gte('day', since).order('eaten_at', { ascending: false }).then(r => r));
-  quiet(sb.from('meals').select('*, meal_photos(*)').eq('day', ds(new Date())).order('eaten_at').then(r => r));
   quiet(sb.from('foods').select('*').order('name').then(r => r));
   quiet(sb.from('profiles').select('id,full_name,email').then(r => r));
   const ws = weekStart(ds(new Date()));
-  for (const c of S.clients) {
+  for (const c of S.clients.concat({ prof: S.me })) {
     if (!RC.on) return;
     const id = c.prof.id;
     await Promise.all([
@@ -1588,23 +1691,24 @@ function vCreds(x) {
   if (x.create) document.getElementById('mo').onclick = () => vAddClient();
 }
 
-/* ---------- PT: nhật ký theo khách (bữa hôm nay, và bữa chưa chốt trong 14 ngày) ---------- */
-async function openWait() {
+/* ---------- PT: các bữa chờ chốt của một khách, trong 14 ngày ---------- */
+async function openWait(id, soft) {
   try {
-    loading();
-    await fetchClients();
-    const day = ds(new Date());
-    const [a, b] = await Promise.all([
-      sb.from('meals').select('*, meal_photos(*)').is('pt_confirmed_at', null).gte('day', ds(addDays(new Date(), -13))).order('eaten_at', { ascending: false }),
-      sb.from('meals').select('*, meal_photos(*)').eq('day', day).order('eaten_at')
-    ]);
-    if (a.error) throw a.error; if (b.error) throw b.error;
-    const mine = r => (r.data || []).filter(m => S.clients.some(c => c.prof.id === m.client_id));
-    S.wm = mine(a).reverse(); S.wt = mine(b); S.wday = day;
-    const paths = []; S.wm.concat(S.wt).forEach(m => (m.meal_photos || []).forEach(p => paths.push(p.path)));
+    if (!soft) loading();
+    S.wc = id;
+    const q = await sb.from('meals').select('*, meal_photos(*)').eq('client_id', id).is('pt_confirmed_at', null).gte('day', ds(addDays(new Date(), -13))).order('eaten_at');
+    if (q.error) throw q.error;
+    if (soft && (S.view !== 'wait' || S.wc !== id)) return;
+    S.wm = q.data || [];
+    const paths = []; S.wm.forEach(m => (m.meal_photos || []).forEach(p => paths.push(p.path)));
     await signed(paths);
-    vWait();
+    if (S.wm.length) vWait(); else waitDone();
   } catch (e) { fail(e); }
+}
+/* chốt hết (hoặc bấm quay lại): điện thoại về danh sách, desktop về khách đó */
+function waitDone() {
+  const c = isDesk() && S.clients.find(x => x.prof.id === S.wc);
+  if (c) { S.day = ds(new Date()); openHome(c.prof); fetchClients().catch(() => { }); } else openPtList();
 }
 /* chốt nhanh: lấy đúng số khách ước lượng đang hiện làm số chính thức */
 async function quickConfirm(m, btn) {
@@ -1612,54 +1716,41 @@ async function quickConfirm(m, btn) {
   try {
     const upd = { pt_p: Number(m.est_p) || 0, pt_c: Number(m.est_c) || 0, pt_f: Number(m.est_f) || 0, pt_confirmed_at: new Date().toISOString() };
     const r = await sb.from('meals').update(upd).eq('id', m.id).is('pt_confirmed_at', null).select('id'); if (r.error) throw r.error;
-    if (!r.data || !r.data.length) { toast('Bữa này vừa thay đổi, đang tải lại'); if (S.view === 'wait') await openWait(); return; }
-    S.wt.forEach(x => { if (x.id === m.id) Object.assign(x, upd); });
+    if (!r.data || !r.data.length) { toast('Bữa này vừa thay đổi, đang tải lại'); if (S.view === 'wait') await openWait(S.wc); return; }
     S.wm = S.wm.filter(x => x.id !== m.id);
-    toast('Đã chốt ' + m.name);
-    if (S.view === 'wait') vWait();
-    fetchClients().then(() => NAV.sync()).catch(() => { });
+    toast('Đã chốt ' + mealLow(m.name));
+    if (S.view === 'wait') { if (S.wm.length) vWait(); else return waitDone(); }
+    fetchClients().catch(() => { });
   } catch (e) { btn.disabled = false; fail(e); }
 }
 function vWait() {
+  const c = S.clients.find(x => x.prof.id === S.wc); if (!c) return openPtList();
   S.view = 'wait';
-  const desk = isDesk(), who = m => S.clients.find(c => c.prof.id === m.client_id).prof;
-  const open = S.wf === 'open', ms = open ? S.wm : S.wt, wd = parse(S.wday);
-  const row = (m, last) => {
-    const ph = (m.meal_photos || []).slice().sort((a, b) => a.created_at < b.created_at ? -1 : 1)[0], e = eff(m), d = parse(m.day);
-    const img = ph ? (urlCache[ph.path] ? '<img src="' + urlCache[ph.path] + '" alt="">' : 'Ảnh') : '';
-    const act = m.pt_confirmed_at ? '<span class="cfd">&#10003; ' + (m.auto_ok ? 'Tự chốt' : 'Đã chốt') + '</span>' : (e ? '<button class="cfm" data-ok="' + m.id + '">Chốt</button>' : '<button class="cfm no">Nhập</button>');
-    return '<div class="rw jrw' + (last ? ' lst' : '') + '" data-id="' + m.id + '"><div class="ph">' + img + '</div><div class="mid">' +
-      '<div class="rh"><span><span class="n">' + esc(m.name) + '</span><span class="m">' + (e ? fmt(e.k) + ' kcal' : 'Chưa có macro') + '</span></span>' + act + '</div>' +
-      '<div class="m">' + hhmm(m.eaten_at) + (open ? ' &middot; ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) : '') + '</div>' +
-      (m.note ? '<div class="nt">' + esc(m.note) + '</div>' : '') + '</div></div>';
-  };
-  let order = [], body = '';
-  /* khách đã ghi lên trước, khách chưa ghi dồn xuống cuối */
-  const gs = S.clients.map(c => ({ c: c, ms: ms.filter(m => m.client_id === c.prof.id) }));
-  gs.filter(x => x.ms.length).concat(open ? [] : gs.filter(x => !x.ms.length)).forEach(x => {
-    order = order.concat(x.ms);
-    body += '<div class="gph">' + avt(x.c.prof, 's') + '<span class="n">' + nm(x.c.prof) + '</span>' + (x.ms.length ? '' : '<span class="m">Chưa ghi</span>') + '</div>' + x.ms.map((m, i) => row(m, i === x.ms.length - 1)).join('');
-  });
-  const sel = desk ? (order.find(m => m.id === S.wsel) || order.find(m => !m.pt_confirmed_at) || order[0] || null) : null;
-  const list = '<div class="k">' + (open ? '14 ngày gần đây' : 'Hôm nay &nbsp;&middot;&nbsp; ' + pad(wd.getDate()) + '/' + pad(wd.getMonth() + 1)) + '</div><div class="t">Nhật ký</div>' +
-    '<div class="fch"><button data-f="today" class="' + (open ? '' : 'on') + '">Hôm nay</button><button data-f="open" class="' + (open ? 'on' : '') + '">Chưa chốt (' + S.wm.length + ')</button></div>' +
-    (body || '<div class="empty"><div>' + (open ? 'Đã chốt hết' : 'Chưa có khách nào') + '</div><div class="m">' + (open ? '14 ngày gần đây không còn bữa nào chờ' : 'Thêm khách ở tab Khách') + '</div></div>');
-  const scroll = $app.querySelector('.pa') ? $app.querySelector('.pa').scrollTop : 0;
+  const desk = isDesk(), t = c.prof, ms = S.wm;
+  const list = '<div class="bk" id="wbk"><b>&lsaquo;</b>' + (desk ? 'Quay lại' : 'Khách hàng') + '</div><div class="pth">' + avt(t, 'l') + '<div class="mid"><div class="n">' + nm(t) + '</div><div class="m" style="margin-top:3px">' + ms.length + ' bữa chờ chốt, 14 ngày gần đây</div></div></div>' +
+    ms.map((m, i) => {
+      const ph = (m.meal_photos || []).slice().sort((a, b) => a.created_at < b.created_at ? -1 : 1)[0], e = eff(m);
+      return '<div class="rw jrw' + (i === ms.length - 1 ? ' lst' : '') + '" data-id="' + m.id + '">' + (ph ? '<div class="ph">' + (urlCache[ph.path] ? '<img src="' + urlCache[ph.path] + '" alt="">' : 'Ảnh') + '</div>' : noPh()) + '<div class="mid" style="flex:1;min-width:0">' +
+        '<div class="rh"><span><span class="n">' + esc(m.name) + '</span><span class="m">' + (e ? fmt(e.k) + ' kcal' : 'Chưa có macro') + '</span></span>' +
+        (e ? '<button class="cfm" data-ok="' + m.id + '">Chốt</button>' : '<button class="cfm no">Nhập</button>') + '</div>' +
+        '<div class="m">' + hhmm(m.eaten_at) + ' &middot; ' + (m.day === ds(new Date()) ? 'Hôm nay' : dm2(parse(m.day))) + (e ? ' &middot; ' + pcfT(e) : '') + '</div>' +
+        (m.note ? '<div class="nt">' + esc(m.note) + '</div>' : '') + '</div></div>';
+    }).join('');
+  const again = () => openWait(S.wc);
   if (desk) {
-    $app.innerHTML = '<div class="dk"><div class="pa">' + list + '</div><div class="pb">' +
-      (sel ? '<div class="k">' + nm(who(sel)) + ' &nbsp;&middot;&nbsp; ' + hhmm(sel.eaten_at) + '</div><div class="t">' + esc(sel.name) + '</div>' + mealBody(sel) + '<button class="bt" id="ok" style="margin-top:20px">Chốt macro</button>' : '') +
-      '</div></div>' + tabbar('wait');
-    $app.querySelector('.pa').scrollTop = scroll;
-    if (sel) { bindMeal(sel, openWait); $app.querySelector('.rw[data-id="' + sel.id + '"]').classList.add('row-on'); }
-  } else $app.innerHTML = '<div class="wrap tbp">' + brandH() + list + '</div>' + tabbar('wait');
-  $app.querySelectorAll('[data-f]').forEach(el => el.onclick = () => { S.wf = el.dataset.f; window.scrollTo(0, 0); vWait(); });
+    const sel = ms.find(m => m.id === S.wsel) || ms[0], y = $app.querySelector('.pa') ? $app.querySelector('.pa').scrollTop : 0;
+    $app.innerHTML = '<div class="dk"><div class="pa">' + list + '</div><div class="pb"><div class="k">' + dm2(parse(sel.day)) + ' &nbsp;&middot;&nbsp; ' + hhmm(sel.eaten_at) + '</div><div class="t">' + esc(sel.name) + '</div>' + mealBody(sel) +
+      '<button class="bt" id="ok" style="margin-top:20px">Chốt macro</button></div></div>' + tabbar('wait');
+    $app.querySelector('.pa').scrollTop = y;
+    bindMeal(sel, again); $app.querySelector('.rw[data-id="' + sel.id + '"]').classList.add('row-on');
+  } else $app.innerHTML = '<div class="wrap tbp">' + list + '</div>' + tabbar('wait');
+  document.getElementById('wbk').onclick = waitDone;
   $app.querySelectorAll('[data-ok]').forEach(el => el.onclick = ev => { ev.stopPropagation(); quickConfirm(ms.find(x => x.id === el.dataset.ok), el); });
   $app.querySelectorAll('.rw').forEach(el => el.onclick = () => {
     const m = ms.find(x => x.id === el.dataset.id);
     if (desk) { S.wsel = m.id; vWait(); return; }
-    /* xem xong quay về đúng chỗ đang cuộn */
     const y = window.scrollY; window.scrollTo(0, 0);
-    vPtMeal(m, who(m), () => { vWait(); window.scrollTo(0, y); }, async () => { await openWait(); window.scrollTo(0, y); });
+    vPtMeal(m, t, () => { vWait(); window.scrollTo(0, y); }, again);
   });
 }
 
@@ -1715,7 +1806,7 @@ function vGoals() {
   const fld = (id, l, v) => '<div><span class="m">' + l + '</span><input id="' + id + '" class="in" type="number" step="any" inputmode="decimal" value="' + (v == null ? '' : v) + '"></div>';
   const wrow = (id, l, v, u, ph) => '<label class="wf"><span>' + l + '</span><input id="' + id + '" type="text"' + (u ? ' inputmode="decimal"' : '') + ' placeholder="' + (ph || '') + '" value="' + esc(v == null ? '' : (u ? Number(v).toLocaleString('vi-VN', { maximumFractionDigits: 2, useGrouping: false }) : v)) + '"><em>' + u + '</em></label>';
   S.view = 'goals';
-  $app.innerHTML = '<div class="wrap">' + (own ? brandH() + '<div class="bk" id="mbk"><b>&lsaquo;</b>Của tôi</div><div class="t">Mục tiêu của tôi</div>' : ptHead('goals') +
+  $app.innerHTML = '<div class="wrap' + (own ? ' tbp' : '') + '">' + (own ? ownHead('goals') : ptHead('goals') +
     '<div class="m" style="margin-top:14px">Tên hiển thị</div><input id="gName" class="in" value="' + esc(t.full_name || '') + '">') +
     '<div class="m" style="margin-top:20px">Mục tiêu mỗi ngày</div>' +
     '<div class="mc">' + fld('gP', 'P', t.p_goal) + fld('gC', 'C', t.c_goal) + fld('gF', 'F', t.f_goal) + '<div><span class="m">Kcal, tự tính</span><b id="gK"></b></div></div>' +
@@ -1723,13 +1814,12 @@ function vGoals() {
     ('w_start' in t ? '<div class="gc"><div class="gh"><span>Cân nặng</span></div><div class="gb2">' +
       wrow('gWd', 'Hướng', t.w_dir, '', 'Giảm cân') + wrow('gWs', 'Bắt đầu', t.w_start, 'kg') + wrow('gWn', 'Hiện tại', t.w_now, 'kg') + wrow('gWt', 'Đích', t.w_target, 'kg') + wrow('gWr', 'Tốc độ mỗi tuần', t.w_rate, 'kg') +
       '</div></div>' : '<div class="m" style="margin-top:20px">Muốn nhập cân nặng: chạy file tm_update_weight.sql trong Supabase trước.</div>') +
-    (own ? '<div style="height:80px"></div>' : '<div class="m" style="margin-top:20px">Note cho khách</div><textarea id="gWhy" class="in" rows="5" placeholder="Vì sao khách ăn như vậy, lưu ý riêng cho khách">' + esc(t.why_note || '') + '</textarea>' +
+    (own ? '<button class="bt" id="save" style="margin-top:20px">Lưu</button>' : '<div class="m" style="margin-top:20px">Note cho khách</div><textarea id="gWhy" class="in" rows="5" placeholder="Vì sao khách ăn như vậy, lưu ý riêng cho khách">' + esc(t.why_note || '') + '</textarea>' +
     '<div class="st2" style="margin-top:34px">Tài khoản</div>' +
     (t.email ? '<div class="ln2" style="cursor:default"><span>Email</span><span>' + esc(t.email) + '</span></div>' : '') +
     '<div class="ln2" id="rst"><span>Đặt lại mật khẩu</span><span>&rsaquo;</span></div><div style="height:80px"></div>') +
-    '</div><div class="bar"><div><button class="bt" id="save">Lưu</button></div></div>' + tabbar('goals');
-  if (own) document.getElementById('mbk').onclick = () => { S.view = 'home'; vHome(); };
-  else bindPtHead();
+    '</div>' + (own ? '' : '<div class="bar"><div><button class="bt" id="save">Lưu</button></div></div>') + tabbar('goals');
+  bindPtHead();
   autoK('gK', ['gP', 'gC', 'gF'], t.kcal_goal);
   if (!own) document.getElementById('rst').onclick = async () => {
     if (!confirm('Đặt mật khẩu mới cho ' + (t.full_name || t.email || 'khách này') + '? Mật khẩu cũ sẽ không dùng được nữa.')) return;
@@ -1924,7 +2014,7 @@ function vGoalView() {
   const W = weekData(t, tot, ws), V = off ? weekData(t, tot, addDays(ws, -7)) : null; const okN = W.okN, recN = W.recN, un = W.un, sum = W.sum;
   const diff = (a, gl) => { if (!gl) return '–'; const p = Math.round((a - gl) / gl * 100); return p === 0 ? 'đúng' : (p < 0 ? 'thiếu ' : 'dư ') + Math.abs(p) + '%'; };
   const row = (l, a, gl) => '<div class="tr"><span>' + l + '</span><span>' + fmt(a / recN) + '</span><span>' + (gl ? fmt(gl) : '–') + '</span><span class="m">' + diff(a / recN, Number(gl) || 0) + '</span></div>';
-  const head = pt ? ptHead('track') : own ? brandH() + '<div class="bk" id="mbk"><b>&lsaquo;</b>Của tôi</div><div class="gname">Quá trình của tôi</div>' : brandH() + '<div class="gname">' + nm(t) + '</div>';
+  const head = pt ? ptHead('track') : own ? ownHead('track') : brandH() + '<div class="gname">' + nm(t) + '</div>';
   const gcard = (title, body) => '<div class="gc"><div class="gh"><span>' + title + '</span></div><div class="gb2">' + body + '</div></div>';
   const v = x => x ? fmt(x) : '–';
   const note = '<div class="cp">Ngày đúng là ngày ăn gần mục tiêu (hơn kém không quá 10%) và đủ đạm. Không tính hôm nay.' + (un && !own ? ' ' + un + ' bữa PT chưa kiểm lại, tạm tính theo số khách tự nhập.' : '') + '</div>';
@@ -1949,8 +2039,7 @@ function vGoalView() {
   const pb = document.getElementById('pcfb'), pc = document.getElementById('pcf');
   pb.onclick = () => { const o = pc.style.display === 'block'; pc.style.display = o ? 'none' : 'block'; pb.textContent = o ? 'P, C, F là gì' : 'Thu gọn'; };
   bindWeek(W);
-  if (own) document.getElementById('mbk').onclick = () => { window.scrollTo(0, 0); openHome(S.me); };
-  if (pt) bindPtHead(); else bindTabs();
+  if (pt || own) bindPtHead(); else bindTabs();
 }
 /* Tuần T2 - CN: hôm nay hiện cột nhưng chưa chấm đúng / lệch */
 function weekData(t, tot, start) {
@@ -2000,7 +2089,7 @@ function bindWeek(W) {
 async function loadMenu(target) {
   const r = await sb.from('menu_items').select('*').eq('client_id', target.id).order('sort').order('created_at');
   if (r.error) throw r.error;
-  if (!isPt()) {
+  if (!isPt() || isOwn()) {
     /* bữa hôm nay, để biết bữa nào trong thực đơn đã ghi */
     const q = await sb.from('meals').select('*, meal_photos(*)').eq('client_id', target.id).eq('day', ds(new Date())).order('eaten_at');
     if (q.error) throw q.error;
@@ -2017,8 +2106,8 @@ async function openMenu(target) {
   } catch (e) { fail(e); }
 }
 function vMenu() {
-  const t = S.target, pt = isPt(), dow = S.mdow;
-  const its = dayMenu(dow).filter(i => pt || !isSlot(i)), now = !pt && dow === todayDow();
+  const t = S.target, own = isOwn(), pt = isPt(), dow = S.mdow;
+  const its = dayMenu(dow).filter(i => pt || !isSlot(i)), now = (!pt || own) && dow === todayDow();
   const tot = { p: 0, c: 0, f: 0 };
   its.forEach(i => { const x = rowT(i); tot.p += x.p; tot.c += x.c; tot.f += x.f; });
   const strip = MD.map((l, i) => '<span data-d="' + i + '" class="' + (i === dow ? 'on' : '') + '">' + l + '</span>').join('');
@@ -2030,26 +2119,29 @@ function vMenu() {
       [['P', p], ['C', c], ['F', f]].map((x, j) => '<div><u style="background:' + col[j] + '"></u>' + x[0] + ' <b>' + fmt(x[1]) + 'g</b><em>' + pct[j] + (big ? '%' : '% calo') + '</em></div>').join('') + '</div>';
   };
   /* bữa cùng tên đã có trong Nhật ký hôm nay thì coi là đã ghi, tránh ghi trùng */
-  const rows = pt ? its.map(i => ptCard(i, its)).join('') : matchMenu(its, now ? S.tm || [] : []).map(x => x.hit
+  /* của tôi, hôm nay: có nút ăn như học viên, kèm nút sửa; ngày khác thì là thẻ soạn thực đơn */
+  const plain = i => own && now && !isSlot(i) && !(S.sgo && S.sgo[i.id]);
+  const rows = pt && !now ? its.map(i => ptCard(i, its)).join('') : matchMenu(its, now ? S.tm || [] : []).map(x => x.hit
     ? '<div class="rw ec" data-hit="' + x.hit.id + '"><div class="mid"><div class="ph1"><b>&#10003; ' + esc(x.i.name) + '<em>đã ăn ' + hhmm(x.hit.eaten_at) + '</em></b><span>' + (eff(x.hit) ? fmt(eff(x.hit).k) + '<small>kcal</small>' : '') + '</span></div><div class="nt">' + esc(x.hit.note || '') + '</div></div></div>'
-    : planCard(x.i, now, true)).join('');
+    : !own ? planCard(x.i, now, true) : plain(x.i) ? planCard(x.i, true, true, true) : ptCard(x.i, its)).join('');
   const summary = '<div class="mtot" style="margin-top:10px"><div class="mhd"><span>Tổng ngày</span><b>' + fmt(kc(tot.p, tot.c, tot.f)) + '<small>kcal</small></b></div>' + pcf(tot.p, tot.c, tot.f, true) + '</div>';
-  const head = pt ? ptHead('menu')
+  const head = own ? ownHead('menu') : pt ? ptHead('menu')
     : brandH() + '<div style="font-size:20px;font-weight:500;margin-top:4px">' + nm(t) + '</div><div class="m">Gợi ý, ăn linh hoạt theo mục tiêu ngày</div>';
   const none = pt && !S.menu.length;
   $app.innerHTML = shell(head + (none ? '<div class="empty"><div>Chưa có thực đơn</div><div class="m">Nhập macro, chia bữa, chọn món</div><button class="bt" id="mk" style="width:auto;margin:18px auto 0;padding:14px 28px">Soạn thực đơn</button><button type="button" class="wx" id="addm">Tự thêm từng bữa</button></div>' :
     (pt && Number(t.kcal_goal) ? '<div class="m" style="text-align:right">Mục tiêu ' + fmt(t.kcal_goal) + ' kcal &middot; P' + fmt(t.p_goal || 0) + ' C' + fmt(t.c_goal || 0) + ' F' + fmt(t.f_goal || 0) + '</div>' : '') +
     '<div class="d" style="margin-top:' + (pt ? 6 : 14) + 'px">' + strip + '</div>' +
     (its.length ? rows + summary : '<div class="empty"><div>Chưa có gợi ý</div><div class="m">' + (pt ? 'Ngày này chưa có bữa nào' : 'PT chưa lên thực đơn cho ngày này') + '</div></div>') +
-    (pt ? '<div style="height:60px"></div>' : '')), 'menu') +
-    (pt && !none ? '<div class="bar"><div class="bar2"><button class="bt ghost" id="mk">Soạn lại</button><button class="bt" id="addm">Thêm bữa</button></div></div>' : '');
+    (own ? '<div class="obt"><button class="bt ghost" id="mk">Soạn lại</button><button class="bt ghost" id="addm">Thêm bữa</button></div>' : pt ? '<div style="height:60px"></div>' : '')), 'menu') +
+    (pt && !own && !none ? '<div class="bar"><div class="bar2"><button class="bt ghost" id="mk">Soạn lại</button><button class="bt" id="addm">Thêm bữa</button></div></div>' : '');
   $app.querySelectorAll('.d span').forEach(el => el.onclick = () => { S.mdow = Number(el.dataset.d); vMenu(); });
   if (pt) {
     bindPtHead();
     document.getElementById('addm').onclick = () => openMenuForm(null);
     document.getElementById('mk').onclick = openPlan; bindPtMenu(its);
-  } else {
-    bindTabs(); bindPlan();
+  } else bindTabs();
+  if (!pt || own && now) {
+    bindPlan();
     $app.querySelectorAll('[data-hit]').forEach(b => b.onclick = async () => {
       const m = S.tm.find(x => x.id === b.dataset.hit);
       S.ret = 'menu'; S.day = ds(new Date()); S.target = S.me;
@@ -2090,7 +2182,7 @@ function vMenuBuild() {
     const d = Math.round(goal - k);
     document.getElementById('bT').innerHTML = '<div class="mtl"><b>' + fmt(x.k) + ' kcal</b><span>P ' + fmt(x.p) + ' &middot; C ' + fmt(x.c) + ' &middot; F ' + fmt(x.f) + '</span></div>' +
       '<div class="mdy"><div class="mtl"><span>Cả ngày' + (m.dow == null ? '' : ' ' + MD[m.dow]) + '</span><span>' + fmt(k) + (goal ? ' / ' + fmt(goal) : '') + ' kcal</span></div>' +
-      (goal ? '<div class="hbar"><div style="width:' + Math.min(100, Math.round(k / goal * 100)) + '%"></div></div><div class="m">' + (d > 0 ? 'Còn thiếu ' + fmt(d) + ' kcal so với mục tiêu' : d < 0 ? 'Dư ' + fmt(-d) + ' kcal so với mục tiêu' : 'Vừa đúng mục tiêu') + '</div>' : '<div class="m">Khách này chưa đặt mục tiêu kcal</div>') + '</div>';
+      (goal ? '<div class="hbar"><div style="width:' + Math.min(100, Math.round(k / goal * 100)) + '%"></div></div><div class="m">' + (d > 0 ? 'Còn thiếu ' + fmt(d) + ' kcal so với mục tiêu' : d < 0 ? 'Dư ' + fmt(-d) + ' kcal so với mục tiêu' : 'Vừa đúng mục tiêu') + '</div>' : '<div class="m">' + (isOwn() ? 'Chưa đặt' : 'Khách này chưa đặt') + ' mục tiêu kcal</div>') + '</div>';
   };
   const res = () => {
     const q = NORM(m.q.trim()), el = document.getElementById('bR');
@@ -2337,12 +2429,13 @@ function matchMenu(rows, meals) {
   return rows.map(i => { const ix = left.findIndex(x => mealKey(x.name) === mealKey(i.name)); return { i: i, hit: ix > -1 ? left.splice(ix, 1)[0] : null }; });
 }
 /* thẻ một bữa trong thực đơn phía khách; act: có nút bấm (chỉ hôm nay) */
-function planCard(i, act, macro) {
+function planCard(i, act, macro, edit) {
   const x = rowT(i);
   const txt = hasItems(i) ? noteOf(i.items) : (i.foods || '').split(/\n/).map(a => a.trim()).filter(Boolean).join(', ');
   return '<div class="pcd"><div class="ph1"><b>' + esc(i.name) + '</b><span>' + fmt(kc(x.p, x.c, x.f)) + '<small>kcal</small></span></div>' +
     (macro ? '<div class="m">P' + fmt(x.p) + ' &middot; C' + fmt(x.c) + ' &middot; F' + fmt(x.f) + '</div>' : '') + '<div class="pf1">' + esc(txt) + '</div>' +
-    (act ? '<div class="pbs"><button type="button" class="pb1" data-eat="' + i.id + '"><span>' + 'Ăn theo gợi ý' + '</span></button><button type="button" class="pb1 o" data-swp="' + i.id + '"><span>Đổi món</span></button></div>' : '') + '</div>';
+    (act ? '<div class="pbs"><button type="button" class="pb1" data-eat="' + i.id + '"><span>' + 'Ăn theo gợi ý' + '</span></button><button type="button" class="pb1 o" data-swp="' + i.id + '"><span>Đổi món</span></button></div>' : '') +
+    (edit ? '<button type="button" class="wx" data-own="' + i.id + '">Sửa gam, sửa ngày, xóa</button>' : '') + '</div>';
 }
 function bindPlan() {
   const item = id => S.menu.find(x => x.id === id);
@@ -2447,7 +2540,7 @@ async function saveRow(i, items, dow) {
       : await sb.from('menu_items').insert(Object.assign({ client_id: i.client_id, name: i.name, sort: i.sort, dow: dow }, rec));
     if (r.error) throw r.error;
     if (S.sgo) delete S.sgo[i.id];
-    toast(dow == null ? 'Đã lưu, khách thấy ngay' : 'Đã lưu riêng cho ' + MD[dow]);
+    toast(dow == null ? (isOwn() ? 'Đã lưu' : 'Đã lưu, khách thấy ngay') : 'Đã lưu riêng cho ' + MD[dow]);
     await loadMenu(S.target); if (S.view === 'menu') vMenu();
     return true;
   } catch (e) { fail(e); return false; }
@@ -2504,7 +2597,7 @@ function vPlan1() {
     MC.map(a => '<label class="pin"><span>' + a[1] + ' (' + a[2] + ')</span><span><input id="q' + a[0] + '" type="number" min="0" step="any" inputmode="decimal" value="' + d[a[0]] + '" placeholder="0">g</span></label>').join('') +
     '<div class="m" style="font-size:13px;margin-top:16px">Tổng, app tự tính</div><div class="pk"><b id="qk"></b> kcal</div><div class="m" id="qx" style="font-size:13px"></div>' +
     '<div style="font-size:14px;margin:22px 0 8px">Số bữa</div><div class="dgrid">' + [2, 3, 4, 5].map(n => '<button type="button" data-n="' + n + '" class="' + (d.n === n ? 'on' : '') + '" aria-pressed="' + (d.n === n) + '">' + n + '</button>').join('') + '</div>' +
-    '<div class="m" style="margin-top:8px">' + PNAME[d.n].join(', ') + '</div></div><div class="bar"><div><button class="bt" id="go">Tiếp: chia bữa</button></div></div>' + tabbar('menu');
+    '<div class="m" style="margin-top:8px">' + PNAME[d.n].join(', ') + '</div></div><div class="bar"><div><button class="bt" id="go">Tiếp: chia bữa</button></div></div>' + tabbar('plan');
   const calc = () => {
     MC.forEach(a => { d[a[0]] = g('q' + a[0]); }); const v = MC.map(a => Number(d[a[0]]) || 0);
     document.getElementById('qk').textContent = fmt(kc(v[0], v[1], v[2])); document.getElementById('qx').textContent = v[0] + '×4 + ' + v[1] + '×4 + ' + v[2] + '×9';
@@ -2532,7 +2625,7 @@ function vPlan2() {
     d.meals.map((m, j) => '<div class="pcd" style="margin-top:0;margin-bottom:8px"><div class="ph1"><b>' + esc(m.name) + '</b><span>' + fmt(kc(m.p, m.c, m.f)) + '<small>kcal</small></span></div>' +
       MC.map(a => '<div class="stx"><span>' + a[1] + '</span><button type="button" data-s="' + j + a[0] + '-" aria-label="Giảm ' + a[1] + ' bữa ' + esc(m.name) + '"' + (m[a[0]] <= 0 ? ' disabled' : '') + '>&minus;</button><b>' + m[a[0]] + 'g</b><button type="button" data-s="' + j + a[0] + '+" aria-label="Tăng ' + a[1] + ' bữa ' + esc(m.name) + '">+</button></div>').join('') + '</div>').join('') + '</div>' +
     '<div class="bar"><div><div class="plf">' + MC.map(a => { const l = left(a[0]); return '<span class="' + (l ? 'bad' : '') + '">' + a[1] + ' ' + (l > 0 ? 'còn ' + l + 'g' : l < 0 ? 'dư ' + -l + 'g' : 'đủ') + '</span>'; }).join('') + '</div>' +
-    '<button class="bt" id="go"' + (MC.some(a => left(a[0])) ? ' disabled' : '') + '>Chốt ' + d.n + ' bữa</button></div></div>' + tabbar('menu');
+    '<button class="bt" id="go"' + (MC.some(a => left(a[0])) ? ' disabled' : '') + '>Chốt ' + d.n + ' bữa</button></div></div>' + tabbar('plan');
   window.scrollTo(0, y);
   $app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
     const m = d.meals[Number(b.dataset.s[0])], k = b.dataset.s[1], l = left(k);
@@ -2550,7 +2643,7 @@ function vPlan2() {
       let r = await sb.from('menu_items').insert(d.meals.map((m, j) => ({ client_id: t.id, dow: null, sort: j * 10, name: m.name, foods: null, items: [], p: m.p, c: m.c, f: m.f }))).select('id');
       if (r.error) throw r.error; made = r.data.map(x => x.id);
       r = await sb.from('profiles').update({ p_goal: d.p, c_goal: d.c, f_goal: d.f, kcal_goal: kc(d.p, d.c, d.f) }).eq('id', t.id).select().single(); if (r.error) throw r.error;
-      S.target = Object.assign({}, t, r.data);
+      S.target = Object.assign({}, t, r.data); if (t.id === S.me.id) S.me = S.target;
       if (old.length) { r = await sb.from('menu_items').delete().in('id', old); if (r.error) throw r.error; }
       made = []; S.sgl = {}; S.sgo = {}; S.foods = null; window.scrollTo(0, 0); await Promise.all([ensureFoods(), openMenu(S.target)]); if (S.view === 'menu') vMenu();
     } catch (x) {
@@ -2897,7 +2990,7 @@ const PUSH = (() => {
   }
   function card() {
     if (!can || !ready || on || later() || Notification.permission === 'denied' || document.getElementById('pcard')) return;
-    if (!S.me || S.view !== (isPt() ? 'wait' : 'home')) return;
+    if (!S.me || S.view !== (isPt() ? 'ptlist' : 'home')) return;
     const w = document.querySelector('#app .wrap'); if (!w) return;
     const el = document.createElement('div'); el.id = 'pcard'; el.className = 'pcard';
     el.innerHTML = '<div>' + (isPt() ? 'Bật thông báo để biết khách vừa ghi gì' : 'Bật thông báo để nhận mục tiêu lúc 6:00 và số còn lại sau mỗi bữa') +
