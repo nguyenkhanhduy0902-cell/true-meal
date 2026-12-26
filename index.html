@@ -483,6 +483,10 @@ body.wide .rl span{display:inline}
 .ph1 small{font-size:12px;margin-left:4px}
 .pf1{font-size:15px;font-weight:500;margin-top:4px;line-height:1.45;overflow-wrap:anywhere}
 .pbs{display:flex;gap:10px;margin-bottom:-6px}
+.pcd .pf1 .mf{display:flex;justify-content:space-between;gap:10px}
+.adj{border:0;background:none;padding:12px 4px;margin:-12px 0 -12px 4px;font:inherit;cursor:pointer;vertical-align:middle}
+.adj span{display:block;font-size:12px;font-weight:600;color:#8E3F29;background:#F0DDD2;border-radius:10px;padding:2px 8px}
+.was{color:#6B665C;font-weight:400;margin-right:8px}
 .pb1{height:44px;border:0;background:none;padding:0;font:inherit;cursor:pointer}
 .pb1 span{display:block;height:32px;line-height:30px;padding:0 14px;border-radius:16px;border:1px solid #A84A30;background:#A84A30;color:#fff;font-size:13px;font-weight:600}
 .pb1.o span{background:transparent;color:#8E3F29}
@@ -1016,7 +1020,14 @@ async function loadWeek() {
   const paths = [];
   S.meals.forEach(m => (m.meal_photos || []).forEach(p => paths.push(p.path)));
   await signed(paths);
-  if (isPt() && !isOwn()) return;
+  if (isPt() && !isOwn()) {
+    S.cmenu = [];
+    try {
+      const q = await sb.from('menu_items').select('*').eq('client_id', tid0).order('sort').order('created_at');
+      if (q.error) throw q.error; if (S.target.id === tid0) S.cmenu = q.data || [];
+    } catch (e) { console.warn('menu', e); }
+    return;
+  }
   /* thực đơn và bữa gần nhất chỉ là phần thêm, lỗi thì Nhật ký vẫn mở được */
   S.rep = null;
   try {
@@ -1100,9 +1111,14 @@ function vHome() {
   const isToday = S.day === ds(new Date());
   const plan = pt ? [] : matchMenu(homeMenu(S.day), dm).filter(x => !x.hit), rp = !pt && isToday && !dm.length && !plan.length ? S.rep : null;
   const rx = rp && sumItems(rp.items);
+  /* chia lại: khách và Của tôi dùng thực đơn của mình, PT xem khách dùng S.cmenu */
+  const isNow = S.day === ds(new Date()), dayRows = !isNow ? [] : dayMenu((d.getDay() + 6) % 7, null, pt ? S.cmenu || [] : null);
+  const adj = rebalance(dayRows, dm); S.adj = adj;
+  const ptAdj = pt ? matchMenu(dayRows, dm).filter(x => !x.hit && adj[x.i.id]) : [];
+  const ptH = ptAdj.length ? '<div class="phd">Các bữa còn lại khách đang thấy</div>' + ptAdj.map(x => planCard(adj[x.i.id], false)).join('') : '';
   const empty = plan.length ? '' : rp ? '<div class="pcd" style="margin-top:16px"><div style="font-size:15px;font-weight:600">' + esc(mealUp(rp.name)) + ' ' + (rp.day === ds(addDays(new Date(), -1)) ? 'hôm qua' : dm2(parse(rp.day))) + '</div><div class="m" style="font-size:13px;margin-top:4px;line-height:1.5">' + esc(noteOf(rp.items)) + (rx.n ? '<br>' + fmt(rx.k) + ' kcal &middot; ' + pcfT(rx) : '') + '</div><div class="mact"><button type="button" class="gh2" id="rag">Ăn lại y vậy</button></div></div>'
     : '<div class="empty"><div>Chưa có bữa nào</div><div class="m">' + (pt ? 'Khách chưa ghi bữa nào ngày này' : isToday ? (own ? 'Ghi bữa đầu tiên của hôm nay' : 'PT chưa soạn thực đơn, cứ ghi món bạn ăn') : 'Ngày này chưa ghi bữa nào') + '</div></div>';
-  const planH = plan.length ? '<div class="phd">' + (isToday ? 'Thực đơn hôm nay' : 'Thực đơn ' + WD[d.getDay()]) + '</div>' + plan.map(x => planCard(x.i, isToday)).join('') : '';
+  const planH = plan.length ? '<div class="phd">' + (isToday ? 'Thực đơn hôm nay' : 'Thực đơn ' + WD[d.getDay()]) + '</div>' + plan.map(x => planCard(adj[x.i.id] || x.i, isToday)).join('') : '';
   const desk = isDesk();
   const dateRow = '<div class="top"><div class="k">' + (pt || own ? '' : nm(t) + ' &nbsp;&middot;&nbsp; ') + WD[d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '</div>' +
     '<div><span class="ar" id="prev">&lsaquo;</span><span class="ar" id="next">&rsaquo;</span></div></div>' +
@@ -1113,7 +1129,7 @@ function vHome() {
   let sel = null;
   if (desk && pt) {
     sel = dm.find(m => m.id === S.sel) || dm.find(m => !m.pt_confirmed_at) || dm[0] || null;
-    $app.innerHTML = '<div class="dk"><div class="pa">' + ptHead('log') + dateRow + ringBlock(tot, t) + unl + (dm.length ? rows : empty) + '</div>' +
+    $app.innerHTML = '<div class="dk"><div class="pa">' + ptHead('log') + dateRow + ringBlock(tot, t) + unl + (dm.length ? rows : empty) + ptH + '</div>' +
       '<div class="pb">' + (sel ? '<div class="k">' + hhmm(sel.eaten_at) + '</div><div class="t">' + esc(sel.name) + '</div>' + mealBody(sel) + '<button class="bt" id="ok" style="margin-top:20px">Chốt macro</button>'
         : '<div class="empty"><div class="m">Chọn một bữa để chốt macro</div></div>') + '</div></div>' + tabbar('log');
   } else if (desk) {
@@ -1121,7 +1137,7 @@ function vHome() {
       '<div class="pb"><div><div class="k">Bữa ăn</div><div class="t">' + (dm.length ? dm.length + ' bữa' + (isToday ? ' hôm nay' : '') : 'Chưa ghi') + '</div>' + unl + (dm.length ? rows : empty) + addBtn + '</div></div></div>' + tabbar('log');
   } else {
     $app.innerHTML = '<div class="wrap' + (pt ? '' : ' tbp') + '">' + (pt ? ptHead('log') : own ? ownHead('log') : brandH()) + dateRow +
-      (pt ? ringBlock(tot, t) : heroBlock(tot, t, isToday)) + unl + (dm.length ? rows : empty) + addBtn + '</div>' + tabbar('log');
+      (pt ? ringBlock(tot, t) : heroBlock(tot, t, isToday)) + unl + (dm.length ? rows : empty) + ptH + addBtn + '</div>' + tabbar('log');
   }
   if ($app.querySelector('.pa')) $app.querySelector('.pa').scrollTop = scroll;
   if (sel) {
@@ -1129,7 +1145,8 @@ function vHome() {
     bindMeal(sel, async () => { await fetchClients(); await loadWeek(); S.view = 'home'; vHome(); });
   }
   $app.querySelectorAll('.d span').forEach(el => el.onclick = () => { S.day = el.dataset.d; vHome(); });
-  if (!pt) bindPlan();
+  if (!pt) { bindPlan(); if (isNow) adjNotice(dayRows, adj); }
+  bindAdj(vHome);
   if (rp) document.getElementById('rag').onclick = async e => { const b = e.target; b.disabled = true; S.foods = null; await ensureFoods(); b.disabled = false; askEat(rp.name, libNow(rp.items)); };
   $app.querySelectorAll('.rw').forEach(el => el.onclick = () => {
     const m = S.meals.find(x => x.id === el.dataset.id);
@@ -1472,6 +1489,7 @@ async function saveMeal() {
       }
     }
     if (isNew && !isPt()) PUSH.tell({ action: 'meal', id: id });
+    S.justSaved = S.day === ds(new Date()) && (!isPt() || isOwn());
     await exitForm(true);
   } catch (e) { fail(e); btn.disabled = false; btn.textContent = 'Lưu bữa'; }
 }
@@ -2118,12 +2136,13 @@ function vMenu() {
     return '<div class="mbar">' + k.map((v, j) => '<div style="flex:' + v + ' 1 0;background:' + col[j] + '"></div>').join('') + '</div><div class="mleg">' +
       [['P', p], ['C', c], ['F', f]].map((x, j) => '<div><u style="background:' + col[j] + '"></u>' + x[0] + ' <b>' + fmt(x[1]) + 'g</b><em>' + pct[j] + (big ? '%' : '% calo') + '</em></div>').join('') + '</div>';
   };
+  const adj = now ? rebalance(dayMenu(dow), S.tm || []) : {}; S.adj = adj;
   /* bữa cùng tên đã có trong Nhật ký hôm nay thì coi là đã ghi, tránh ghi trùng */
   /* của tôi, hôm nay: có nút ăn như học viên, kèm nút sửa; ngày khác thì là thẻ soạn thực đơn */
   const plain = i => own && now && !isSlot(i) && !(S.sgo && S.sgo[i.id]);
   const rows = pt && !now ? its.map(i => ptCard(i, its)).join('') : matchMenu(its, now ? S.tm || [] : []).map(x => x.hit
     ? '<div class="rw ec" data-hit="' + x.hit.id + '"><div class="mid"><div class="ph1"><b>&#10003; ' + esc(x.i.name) + '<em>đã ăn ' + hhmm(x.hit.eaten_at) + '</em></b><span>' + (eff(x.hit) ? fmt(eff(x.hit).k) + '<small>kcal</small>' : '') + '</span></div><div class="nt">' + esc(x.hit.note || '') + '</div></div></div>'
-    : !own ? planCard(x.i, now, true) : plain(x.i) ? planCard(x.i, true, true, true) : ptCard(x.i, its)).join('');
+    : !own ? planCard(adj[x.i.id] || x.i, now, true) : plain(x.i) ? planCard(adj[x.i.id] || x.i, true, true, true) : ptCard(x.i, its)).join('');
   const summary = '<div class="mtot" style="margin-top:10px"><div class="mhd"><span>Tổng ngày</span><b>' + fmt(kc(tot.p, tot.c, tot.f)) + '<small>kcal</small></b></div>' + pcf(tot.p, tot.c, tot.f, true) + '</div>';
   const head = own ? ownHead('menu') : pt ? ptHead('menu')
     : brandH() + '<div style="font-size:20px;font-weight:500;margin-top:4px">' + nm(t) + '</div><div class="m">Gợi ý, ăn linh hoạt theo mục tiêu ngày</div>';
@@ -2141,7 +2160,7 @@ function vMenu() {
     document.getElementById('mk').onclick = openPlan; bindPtMenu(its);
   } else bindTabs();
   if (!pt || own && now) {
-    bindPlan();
+    bindPlan(); bindAdj(vMenu); if (now) adjNotice(dayMenu(dow), adj);
     $app.querySelectorAll('[data-hit]').forEach(b => b.onclick = async () => {
       const m = S.tm.find(x => x.id === b.dataset.hit);
       S.ret = 'menu'; S.day = ds(new Date()); S.target = S.me;
@@ -2419,8 +2438,8 @@ const todayDow = () => (new Date().getDay() + 6) % 7;
 const isSlot = i => Array.isArray(i.items) && !i.items.length && !(i.foods || '').trim();
 const rowT = i => ({ p: Number(i.p) || 0, c: Number(i.c) || 0, f: Number(i.f) || 0 });
 /* bữa soạn riêng cho một thứ thay cho bữa cùng tên của cả tuần */
-function dayMenu(dow, not) {
-  const a = (S.menu || []).filter(i => i.id !== not), own = a.filter(i => i.dow === dow).map(i => mealKey(i.name));
+function dayMenu(dow, not, list) {
+  const a = (list || S.menu || []).filter(i => i.id !== not), own = a.filter(i => i.dow === dow).map(i => mealKey(i.name));
   return a.filter(i => dow != null && i.dow === dow || i.dow == null && own.indexOf(mealKey(i.name)) < 0);
 }
 /* tách bữa hôm nay thành đã ghi và chưa ghi, so theo tên bữa */
@@ -2428,17 +2447,68 @@ function matchMenu(rows, meals) {
   const left = meals.slice();
   return rows.map(i => { const ix = left.findIndex(x => mealKey(x.name) === mealKey(i.name)); return { i: i, hit: ix > -1 ? left.splice(ix, 1)[0] : null }; });
 }
+/* ---------- v25: ăn lệch thực đơn thì chia lại cho các bữa chưa ăn (chỉ tính trong hôm nay) ----------
+   Phần dư/thiếu = kcal đã ăn trừ kcal thực đơn của đúng các bữa đó; bữa ăn thêm tính trọn.
+   Giữ món và đạm, chỉ đổi gam tinh bột và béo, mỗi món từ 50% đến 150% gam gốc. */
+const ADJ_MIN = 50;
+const itemK = it => kc(Number(it.p) || 0, Number(it.c) || 0, Number(it.f) || 0) / 100;
+const canAdj = it => { if (it.old || it.nm || !(it.g > 0)) return false; const r = roleOf(it); return r === 'c' || r === 'f'; };
+function scaleRow(i, cut) {
+  if (!hasItems(i)) return null;
+  const A = i.items.reduce((q, it) => q + (canAdj(it) ? itemK(it) * it.g : 0), 0); if (!A) return null;
+  const sc = Math.max(.5, Math.min(1.5, (A - cut) / A)), t = rowT(i); let done = 0, chg = false;
+  const items = i.items.map(it => {
+    if (!canAdj(it)) return Object.assign({}, it);
+    const raw = it.g * sc, st = raw < 20 ? 1 : 5, ng = Math.max(Math.ceil(it.g * .5), Math.min(Math.floor(it.g * 1.5), Math.round(raw / st) * st));
+    if (ng === it.g) return Object.assign({}, it);
+    const d = (it.g - ng) / 100; chg = true; done += itemK(it) * (it.g - ng);
+    ['p', 'c', 'f'].forEach(k => t[k] -= d * (Number(it[k]) || 0));
+    return Object.assign({}, it, { g: ng });
+  });
+  if (!chg) return null;
+  ['p', 'c', 'f'].forEach(k => t[k] = Math.max(0, t[k]));
+  return { row: Object.assign({}, i, t, { items: items, was: i }), cut: done };
+}
+/* rows: thực đơn của hôm nay; meals: các bữa đã ghi hôm nay. Trả về { id: bữa đã chỉnh } */
+function rebalance(rows, meals) {
+  const m = matchMenu(rows, meals), used = m.map(x => x.hit).filter(Boolean), out = {};
+  let left = 0;
+  m.forEach(x => { if (!x.hit) return; const e = eff(x.hit), t = rowT(x.i); if (e) left += e.k - kc(t.p, t.c, t.f); });
+  meals.forEach(x => { if (used.indexOf(x) > -1) return; const e = eff(x); if (e) left += e.k; });
+  if (Math.abs(left) < ADJ_MIN) return out;
+  const todo = m.filter(x => !x.hit && hasItems(x.i) && x.i.items.some(canAdj)).map(x => x.i);
+  todo.forEach((i, n) => {
+    const r = scaleRow(i, left / (todo.length - n));
+    if (r) { out[i.id] = r.row; left -= r.cut; }
+  });
+  return out;
+}
+/* vừa lưu bữa mà số gam các bữa còn lại đổi so với lúc trước thì báo một lần, toast tự tắt */
+function adjNotice(rows, adj) {
+  const key = S.me.id + ds(new Date()), now = {};
+  rows.forEach(i => now[i.id] = noteOf(hasItems(adj[i.id] || i) ? (adj[i.id] || i).items : []));
+  const prev = S.adjSeen && S.adjSeen.key === key ? S.adjSeen.map : null;
+  if (S.justSaved && prev && Object.keys(adj).some(id => prev[id] !== now[id])) toast('Ăn khác gợi ý, các bữa sau đã được điều chỉnh');
+  S.justSaved = false; S.adjSeen = { key: key, map: now };
+}
+/* bấm nhãn "đã chỉnh" để xem hoặc giấu số cũ */
+function bindAdj(redraw) {
+  $app.querySelectorAll('[data-adj]').forEach(b => b.onclick = () => { S.showOld = S.showOld || {}; S.showOld[b.dataset.adj] = !S.showOld[b.dataset.adj]; redraw(); });
+}
 /* thẻ một bữa trong thực đơn phía khách; act: có nút bấm (chỉ hôm nay) */
 function planCard(i, act, macro, edit) {
-  const x = rowT(i);
-  const txt = hasItems(i) ? noteOf(i.items) : (i.foods || '').split(/\n/).map(a => a.trim()).filter(Boolean).join(', ');
-  return '<div class="pcd"><div class="ph1"><b>' + esc(i.name) + '</b><span>' + fmt(kc(x.p, x.c, x.f)) + '<small>kcal</small></span></div>' +
-    (macro ? '<div class="m">P' + fmt(x.p) + ' &middot; C' + fmt(x.c) + ' &middot; F' + fmt(x.f) + '</div>' : '') + '<div class="pf1">' + esc(txt) + '</div>' +
-    (act ? '<div class="pbs"><button type="button" class="pb1" data-eat="' + i.id + '"><span>' + 'Ăn theo gợi ý' + '</span></button><button type="button" class="pb1 o" data-swp="' + i.id + '"><span>Đổi món</span></button></div>' : '') +
+  const x = rowT(i), was = i.was, old = was && S.showOld && S.showOld[i.id], o = was && rowT(was);
+  const txt = hasItems(i) ? i.items.map((it, n) => {
+    const g0 = old && was.items[n] && was.items[n].g !== it.g ? '<s class="was">' + fmtG(was.items[n].g) + 'g</s>' : '';
+    return it.old ? '<div class="mf"><span>' + esc(it.name) + '</span></div>' : '<div class="mf"><span>' + esc(it.name) + '</span><span>' + g0 + fmtG(it.g) + 'g</span></div>';
+  }).join('') : esc((i.foods || '').split(/\n/).map(a => a.trim()).filter(Boolean).join(', '));
+  return '<div class="pcd"><div class="ph1"><b>' + esc(i.name) + (was ? '<button type="button" class="adj" data-adj="' + i.id + '" aria-expanded="' + !!old + '"><span>đã chỉnh</span></button>' : '') + '</b><span>' + (old ? '<s class="was">' + fmt(kc(o.p, o.c, o.f)) + '</s>' : '') + fmt(kc(x.p, x.c, x.f)) + '<small>kcal</small></span></div>' +
+    (macro ? '<div class="m">P' + fmt(x.p) + ' &middot; C' + fmt(x.c) + ' &middot; F' + fmt(x.f) + '</div>' : '') + '<div class="pf1">' + txt + '</div>' +
+    (act ? '<div class="pbs"><button type="button" class="pb1" data-eat="' + i.id + '"><span>' + (was ? 'Ăn theo gợi ý mới' : 'Ăn theo gợi ý') + '</span></button><button type="button" class="pb1 o" data-swp="' + i.id + '"><span>Đổi món</span></button></div>' : '') +
     (edit ? '<button type="button" class="wx" data-own="' + i.id + '">Sửa gam, sửa ngày, xóa</button>' : '') + '</div>';
 }
 function bindPlan() {
-  const item = id => S.menu.find(x => x.id === id);
+  const item = id => (S.adj && S.adj[id]) || S.menu.find(x => x.id === id);
   $app.querySelectorAll('[data-eat]').forEach(b => b.onclick = async () => {
     const i = item(b.dataset.eat); if (b.disabled) return; b.disabled = true;
     try { const its = await rowItems(i); askEat(i.name, its); } finally { b.disabled = false; }
@@ -2472,6 +2542,7 @@ async function eatNow(name, items) {
     }).select('id').single();
     if (r.error) throw r.error;
     if (!isPt()) PUSH.tell({ action: 'meal', id: r.data.id });
+    S.justSaved = true;
     toast('Đã ghi ' + mealLow(name));
   } catch (e) { fail(e); return false; }
   try {
